@@ -586,27 +586,26 @@
     }
     .modal-card {
       background: #0f172a; border: 0.3vh solid var(--gold); border-radius: 1.4vh;
-      padding: 2.2vh 2vw; width: 44vw; max-width: 640px; color: #fff;
+      padding: 2vh 1.8vw; width: 46vw; max-width: 640px; max-height: 92vh; overflow-y: auto; color: #fff;
       box-shadow: 0 1vh 4vh rgba(0, 0, 0, 0.8);
     }
-
 
     /* MODAL GỬI LINK & MÃ QR TRỌNG TÀI */
     .qr-box-wrap {
       background: #ffffff;
       border-radius: 1.2vh;
-      padding: 1.4vh;
+      padding: 1.1vh;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 2.5vh rgba(56, 189, 248, 0.35);
-      min-width: 220px;
-      min-height: 220px;
+      min-width: 176px;
+      min-height: 176px;
     }
     .qr-box-wrap img, .qr-box-wrap canvas {
       display: block;
-      max-width: 220px;
-      max-height: 220px;
+      width: clamp(150px, 24vh, 195px);
+      height: clamp(150px, 24vh, 195px);
     }
 
     @media print {
@@ -755,37 +754,37 @@
 
   <!-- MODAL GỬI LINK & MÃ QR TRỌNG TÀI (CHUNG 1 REPO GITHUB) -->
   <div id="refLinkModal" class="overlay-modal">
-    <div class="modal-card" style="width: 44vw; max-width: 560px; text-align:center;">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #263759; padding-bottom:1vh; margin-bottom:1.3vh; text-align:left;">
-        <div>
+    <div class="modal-card" style="width: 48vw; max-width: 580px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #263759; padding-bottom:0.9vh; margin-bottom:1.1vh; text-align:left;">
+        <div style="min-width:0; padding-right:0.6vw;">
           <strong style="color:var(--gold); font-size:1.85vh;">📱 GỬI LINK &amp; MÃ QR TRỌNG TÀI QUYỀN</strong>
           <div style="font-size:1.2vh; color:#94a3b8; margin-top:0.2vh;">Trọng tài quét QR hoặc mở link gửi qua Zalo (cùng 1 repo GitHub: <b>trongtai.html</b>)</div>
         </div>
-        <button class="d-btn" style="background:#b91c1c; padding:0.45vh 0.8vw;" onclick="closeRefLinkModal()">✕</button>
+        <button class="d-btn d-btn-ctrl" style="background:#b91c1c; flex-shrink:0; height:3.8vh; padding:0 0.8vw;" onclick="closeRefLinkModal()">✕</button>
       </div>
 
-      <div style="display:flex; flex-direction:column; align-items:center; gap:1.2vh;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:1.05vh;">
         <div id="refQrContainer" class="qr-box-wrap"></div>
 
-        <div id="refPwHint" style="font-size:1.45vh; font-weight:900; color:#7dd3fc;"></div>
+        <div id="refPwHint" style="font-size:1.4vh; font-weight:900; color:#7dd3fc;"></div>
 
-        <label style="display:flex; align-items:center; gap:0.5vw; font-size:1.35vh; color:#e2e8f0; cursor:pointer;">
-          <input type="checkbox" id="refIncludePwChk" style="transform:scale(1.25); accent-color:#facc15;" onchange="refreshRefLinkModal()">
+        <label style="display:flex; align-items:center; gap:0.5vw; font-size:1.3vh; color:#e2e8f0; cursor:pointer;">
+          <input type="checkbox" id="refIncludePwChk" style="transform:scale(1.2); accent-color:#facc15;" onchange="refreshRefLinkModal()">
           Tự động nhúng sẵn mật khẩu vào link &amp; mã QR (quét là vào ngay không cần gõ)
         </label>
 
         <div style="width:100%; display:flex; gap:0.5vw; align-items:center;">
-          <input id="refLinkInput" type="text" readonly class="d-input" style="flex:1; font-size:1.35vh; color:#fde047; user-select:all;" onclick="this.select()">
-          <button id="btnCopyRefLink" class="d-btn" style="background:#16a34a; padding:0.75vh 1.1vw;" onclick="copyRefLinkToClipboard()">📋 COPY</button>
+          <input id="refLinkInput" type="text" readonly class="d-input" style="flex:1; min-width:0; font-size:1.32vh; color:#fde047; user-select:all;" onclick="this.select()">
+          <button id="btnCopyRefLink" class="d-btn d-btn-ctrl" style="background:#16a34a; flex-shrink:0; padding:0 1.1vw;" onclick="copyRefLinkToClipboard()">📋 COPY LINK</button>
         </div>
 
-        <div id="refLocalWarn" style="display:none; width:100%; background:rgba(245,158,11,0.14); border:1px solid #f59e0b; border-radius:0.7vh; padding:0.7vh 0.9vw; font-size:1.22vh; color:#fde68a; text-align:left; line-height:1.4;">
+        <div id="refLocalWarn" style="display:none; width:100%; background:rgba(245,158,11,0.14); border:1px solid #f59e0b; border-radius:0.7vh; padding:0.65vh 0.85vw; font-size:1.2vh; color:#fde68a; text-align:left; line-height:1.38;">
           ⚠️ Bạn đang mở file offline trên máy tính (<code>file://</code>). Khi tải cả 2 file <b>index.html</b> và <b>trongtai.html</b> lên chung 1 repo GitHub Pages, mã QR và link sẽ tự động nhận đường dẫn online để điện thoại trọng tài quét trực tiếp.
         </div>
 
-        <div style="width:100%; display:flex; justify-content:space-between; gap:0.7vw; margin-top:0.5vh;">
-          <button class="d-btn" style="background:#0284c7; flex:1;" onclick="openRefPageNewTab()">↗ Mở thử trang Trọng tài</button>
-          <button class="d-btn" style="background:#334155; flex:0.6;" onclick="closeRefLinkModal()">Đóng</button>
+        <div style="width:100%; display:flex; justify-content:space-between; gap:0.7vw; margin-top:0.3vh;">
+          <button class="d-btn d-btn-ctrl" style="background:#0284c7; flex:1.2;" onclick="openRefPageNewTab()">↗ MỞ THỬ TRANG TRỌNG TÀI</button>
+          <button class="d-btn d-btn-ctrl" style="background:#334155; flex:0.6;" onclick="closeRefLinkModal()">ĐÓNG</button>
         </div>
       </div>
     </div>
@@ -916,13 +915,13 @@
 
     <!-- HÀNG 2: CẤU HÌNH HỘI ĐỒNG + LINK/QR TRỌNG TÀI + TRẠNG THÁI PHIẾU CHẤM -->
     <div class="desk-row desk-row-sub">
-      <div class="desk-box" style="flex:1.12; flex-direction:row; align-items:stretch; gap:0.65vw;">
+      <div class="desk-box" style="flex:0 0 auto; flex-direction:row; align-items:stretch; gap:0.55vw;">
         <div class="desk-sub-group" style="flex:0 0 auto;">
           <div class="desk-box-hdr"><span class="desk-box-title">Hội đồng</span></div>
-          <div style="display:flex; gap:0.35vw;">
-            <button id="btnJC3" class="d-btn d-btn-ctrl" style="background:#334155; min-width:3.6vw;" onclick="setJudgeCount(3)">3 TT</button>
-            <button id="btnJC5" class="d-btn d-btn-ctrl" style="background:#16a34a; min-width:3.6vw;" onclick="setJudgeCount(5)">5 TT</button>
-            <button id="btnJC7" class="d-btn d-btn-ctrl" style="background:#334155; min-width:3.6vw;" onclick="setJudgeCount(7)">7 TT</button>
+          <div style="display:flex; gap:0.28vw;">
+            <button id="btnJC3" class="d-btn d-btn-ctrl" style="background:#334155; padding:0 0.55vw; min-width:3.1vw;" onclick="setJudgeCount(3)">3 TT</button>
+            <button id="btnJC5" class="d-btn d-btn-ctrl" style="background:#16a34a; padding:0 0.55vw; min-width:3.1vw;" onclick="setJudgeCount(5)">5 TT</button>
+            <button id="btnJC7" class="d-btn d-btn-ctrl" style="background:#334155; padding:0 0.55vw; min-width:3.1vw;" onclick="setJudgeCount(7)">7 TT</button>
           </div>
         </div>
 
@@ -930,7 +929,7 @@
 
         <div class="desk-sub-group" style="flex:0 0 auto;">
           <div class="desk-box-hdr"><span class="desk-box-title">Loại quyền</span></div>
-          <select id="deskPoomsaeType" class="d-select" style="min-width:10.5vw;" onchange="overridePoomsaeType()">
+          <select id="deskPoomsaeType" class="d-select" style="width:10vw;" onchange="overridePoomsaeType()">
             <option value="recognized">Tiêu chuẩn (4+6)</option>
             <option value="freestyle">Sáng tạo (6+4)</option>
           </select>
@@ -938,16 +937,16 @@
 
         <div class="desk-sub-divider"></div>
 
-        <div class="desk-sub-group" style="flex:1; min-width:0;">
+        <div class="desk-sub-group" style="flex:0 0 auto;">
           <div class="desk-box-hdr"><span class="desk-box-title">Mật khẩu &amp; Gửi Link TT</span></div>
-          <div style="display:flex; gap:0.4vw; align-items:center;">
-            <input id="judgeCommonPw" class="d-input" style="width:5.6vw; text-align:center;" placeholder="MK trống" onchange="saveJudgePassword()">
-            <button class="d-btn d-btn-ctrl" style="background:#f59e0b; color:#000; flex:1;" onclick="openRefLinkModal()" title="Hiện mã QR &amp; Copy link trang Trọng tài (trongtai.html) gửi qua Zalo">📱 LINK / QR TT</button>
+          <div style="display:flex; gap:0.35vw; align-items:center;">
+            <input id="judgeCommonPw" class="d-input" style="width:4.8vw; text-align:center;" placeholder="MK trống" onchange="saveJudgePassword()">
+            <button class="d-btn d-btn-ctrl" style="background:#f59e0b; color:#000; flex-shrink:0; padding:0 0.8vw; overflow:visible;" onclick="openRefLinkModal()" title="Hiện mã QR &amp; Copy link trang Trọng tài (trongtai.html) gửi qua Zalo">📱 LINK / QR TT</button>
           </div>
         </div>
       </div>
 
-      <div class="desk-box" style="flex:1.18; min-width:0;">
+      <div class="desk-box" style="flex:1; min-width:0;">
         <div class="desk-box-hdr">
           <span class="desk-box-title">Phiếu chấm Giám định (<span id="deskSubCount">0/5</span>)</span>
           <div style="display:flex; gap:0.38vw; flex-shrink:0;">
@@ -2668,17 +2667,17 @@
           try {
             new QRCode(qrBox, {
               text: refUrl,
-              width: 215,
-              height: 215,
+              width: 185,
+              height: 185,
               colorDark: '#000000',
               colorLight: '#ffffff',
               correctLevel: QRCode.CorrectLevel.M
             });
           } catch (err) {
-            qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
+            qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="185" height="185">`;
           }
         } else {
-          qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
+          qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=185x185&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="185" height="185">`;
         }
       }
     }

@@ -72,6 +72,10 @@
       background: linear-gradient(90deg, #00b4ff 0%, #1d63ff 49%, #ff2a55 51%, #ff6b6b 100%);
       box-shadow: 0 0 10px rgba(255, 42, 85, 0.45);
     }
+    .top-bar.is-dual.is-swapped::after {
+      background: linear-gradient(90deg, #ff6b6b 0%, #ff2a55 49%, #1d63ff 51%, #00b4ff 100%);
+      box-shadow: 0 0 10px rgba(0, 180, 255, 0.45);
+    }
 
     .tb-left {
       display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: left;
@@ -132,6 +136,20 @@
     .tb-right {
       display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0; text-align: right;
     }
+    .tb-right-row {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    }
+    .tb-swap-btn {
+      background: #132340; color: #ffea00; border: 1.5px solid #f59e0b;
+      border-radius: 6px; padding: 2px 9px; font-size: clamp(10px, 1.75vh, 12px);
+      font-weight: 900; font-family: inherit; cursor: pointer; white-space: nowrap;
+      transition: 0.12s;
+    }
+    .tb-swap-btn.is-active {
+      background: #f59e0b; color: #000000; border-color: #ffea00;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+    }
+    .tb-swap-btn:active { transform: scale(0.94); }
     .tb-round {
       font-size: clamp(11px, 2vh, 14px); color: #cbd5e1; font-weight: 900;
     }
@@ -193,6 +211,9 @@
     .pill-red {
       background: linear-gradient(270deg, #d91c48 0%, #7d0c28 65%, #3d0614 100%);
       border: 2px solid #ff4d79;
+    }
+    .pill-red.left-wing {
+      background: linear-gradient(90deg, #d91c48 0%, #7d0c28 65%, #3d0614 100%);
     }
 
     /* Công tắc ẩn chuẩn WebKit để iPhone (iOS 17.4+ / 18+ / 26+) phát rung Taptic thật khi chạm */
@@ -535,7 +556,10 @@
       </div>
 
       <div class="tb-right">
-        <span id="tbRound" class="tb-round">CHUNG KẾT</span>
+        <div class="tb-right-row">
+          <button type="button" id="btnSwapSides" class="tb-swap-btn" onclick="toggleSwapSides()" title="Đổi vị trí Xanh / Đỏ trái-phải cho khớp hướng ngồi">⇄ ĐỔI BÊN</button>
+          <span id="tbRound" class="tb-round">CHUNG KẾT</span>
+        </div>
         <div id="tbRightInfo" class="tb-side-line" style="justify-content:flex-end;"></div>
       </div>
     </div>
@@ -622,6 +646,18 @@
     let isSubmitted = false;
     let pendingConfirmCallback = null;
     let renderedStructureKey = '';
+    const SWAP_STORAGE_KEY = 'fox_tkd_poomsae_ref_swap_v1';
+    let isSwappedSides = false;
+    try { isSwappedSides = (localStorage.getItem(SWAP_STORAGE_KEY) === '1'); } catch (e) {}
+
+    function toggleSwapSides() {
+      if (!isDualBoardMode()) return;
+      isSwappedSides = !isSwappedSides;
+      try { localStorage.setItem(SWAP_STORAGE_KEY, isSwappedSides ? '1' : '0'); } catch (e) {}
+      vibrateTap(38);
+      ensurePadStructure(true);
+      updatePadDisplay();
+    }
 
     let localTimerSec = 90;
     let localTimerHandle = null;
@@ -1044,7 +1080,7 @@
       if (!myJudgeId) return;
       const dual = isDualBoardMode();
       const pType = boardState.poomsaeType || 'recognized';
-      const structKey = `${dual ? 'dual' : 'single'}__${pType}`;
+      const structKey = `${dual ? 'dual' : 'single'}__${pType}__${dual && isSwappedSides ? 'swap' : 'norm'}`;
       if (!force && renderedStructureKey === structKey) return;
       renderedStructureKey = structKey;
 
@@ -1053,48 +1089,57 @@
       const listEl = document.getElementById('criteriaList');
       const crits = getActiveCriteria();
 
-      // 1. Dựng 2 cánh nút bấm (giữ cố định DOM suốt phiên chấm điểm)
+      // 1. Dựng 2 cánh nút bấm (giữ cố định DOM suốt phiên chấm điểm để iPhone rung Taptic 100%)
       if (dual) {
+        const leftSide = isSwappedSides ? 'red' : 'blue';
+        const rightSide = isSwappedSides ? 'blue' : 'red';
+        const lPrefix = leftSide === 'blue' ? 'b' : 'r';
+        const rPrefix = rightSide === 'blue' ? 'b' : 'r';
+        const lPillCls = leftSide === 'blue' ? 'pill-blue' : 'pill-red left-wing';
+        const rPillCls = rightSide === 'blue' ? 'pill-blue right-wing' : 'pill-red';
+        const lMainCls = leftSide === 'blue' ? 'main-blue' : 'main-red';
+        const rMainCls = rightSide === 'blue' ? 'main-blue' : 'main-red';
+
         leftWing.innerHTML = `
-          <div class="pill-unit dual-pill pill-03 pill-blue">
-            <label for="sw-b03" class="btn-circle-main main-blue" data-action="deduct" data-side="blue" data-step="0.3">
-              <input type="checkbox" id="sw-b03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+          <div class="pill-unit dual-pill pill-03 ${lPillCls}">
+            <label for="sw-${lPrefix}03" class="btn-circle-main ${lMainCls}" data-action="deduct" data-side="${leftSide}" data-step="0.3">
+              <input type="checkbox" id="sw-${lPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="main-num">-0.3</span>
             </label>
-            <label for="sw-ub03" id="cnt-b03" class="btn-circle-count" data-action="undo" data-side="blue" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-ub03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+            <label for="sw-u${lPrefix}03" id="cnt-${lPrefix}03" class="btn-circle-count" data-action="undo" data-side="${leftSide}" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
+              <input type="checkbox" id="sw-u${lPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="cnt-num">0</span>
             </label>
           </div>
-          <div class="pill-unit dual-pill pill-01 pill-blue">
-            <label for="sw-b01" class="btn-circle-main main-blue" data-action="deduct" data-side="blue" data-step="0.1">
-              <input type="checkbox" id="sw-b01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+          <div class="pill-unit dual-pill pill-01 ${lPillCls}">
+            <label for="sw-${lPrefix}01" class="btn-circle-main ${lMainCls}" data-action="deduct" data-side="${leftSide}" data-step="0.1">
+              <input type="checkbox" id="sw-${lPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="main-num">-0.1</span>
             </label>
-            <label for="sw-ub01" id="cnt-b01" class="btn-circle-count" data-action="undo" data-side="blue" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-ub01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+            <label for="sw-u${lPrefix}01" id="cnt-${lPrefix}01" class="btn-circle-count" data-action="undo" data-side="${leftSide}" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
+              <input type="checkbox" id="sw-u${lPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="cnt-num">0</span>
             </label>
           </div>`;
 
         rightWing.innerHTML = `
-          <div class="pill-unit dual-pill pill-03 pill-red">
-            <label for="sw-ur03" id="cnt-r03" class="btn-circle-count" data-action="undo" data-side="red" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-ur03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+          <div class="pill-unit dual-pill pill-03 ${rPillCls}">
+            <label for="sw-u${rPrefix}03" id="cnt-${rPrefix}03" class="btn-circle-count" data-action="undo" data-side="${rightSide}" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
+              <input type="checkbox" id="sw-u${rPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="cnt-num">0</span>
             </label>
-            <label for="sw-r03" class="btn-circle-main main-red" data-action="deduct" data-side="red" data-step="0.3">
-              <input type="checkbox" id="sw-r03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+            <label for="sw-${rPrefix}03" class="btn-circle-main ${rMainCls}" data-action="deduct" data-side="${rightSide}" data-step="0.3">
+              <input type="checkbox" id="sw-${rPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="main-num">-0.3</span>
             </label>
           </div>
-          <div class="pill-unit dual-pill pill-01 pill-red">
-            <label for="sw-ur01" id="cnt-r01" class="btn-circle-count" data-action="undo" data-side="red" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-ur01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+          <div class="pill-unit dual-pill pill-01 ${rPillCls}">
+            <label for="sw-u${rPrefix}01" id="cnt-${rPrefix}01" class="btn-circle-count" data-action="undo" data-side="${rightSide}" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
+              <input type="checkbox" id="sw-u${rPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="cnt-num">0</span>
             </label>
-            <label for="sw-r01" class="btn-circle-main main-red" data-action="deduct" data-side="red" data-step="0.1">
-              <input type="checkbox" id="sw-r01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+            <label for="sw-${rPrefix}01" class="btn-circle-main ${rMainCls}" data-action="deduct" data-side="${rightSide}" data-step="0.1">
+              <input type="checkbox" id="sw-${rPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <span class="main-num">-0.1</span>
             </label>
           </div>`;
@@ -1127,19 +1172,24 @@
       // 2. Dựng cột tiêu chí giữa (mỗi dòng/ô gắn công tắc rung Taptic riêng)
       listEl.classList.toggle('is-freestyle', pType === 'freestyle');
       if (dual) {
+        const leftSide = isSwappedSides ? 'red' : 'blue';
+        const rightSide = isSwappedSides ? 'blue' : 'red';
+        const lBoxCls = leftSide === 'blue' ? 'box-blue' : 'box-red';
+        const rBoxCls = rightSide === 'blue' ? 'box-blue' : 'box-red';
+
         listEl.innerHTML = crits.map(c => `
           <div id="row-dual-${c.key}" class="crit-row-dual">
-            <label for="sw-cb-${c.key}" id="box-blue-${c.key}" class="score-box box-blue" data-sel-side="blue" data-sel-key="${c.key}">
-              <input type="checkbox" id="sw-cb-${c.key}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span id="val-blue-${c.key}">${c.max.toFixed(1)}</span>
+            <label for="sw-c${leftSide}-${c.key}" id="box-${leftSide}-${c.key}" class="score-box ${lBoxCls}" data-sel-side="${leftSide}" data-sel-key="${c.key}">
+              <input type="checkbox" id="sw-c${leftSide}-${c.key}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+              <span id="val-${leftSide}-${c.key}">${c.max.toFixed(1)}</span>
             </label>
             <label for="sw-cm-${c.key}" class="dual-crit-mid" data-sel-side="both" data-sel-key="${c.key}">
               <input type="checkbox" id="sw-cm-${c.key}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
               <div class="crit-label-txt">${escapeHtml(c.label)}</div>
             </label>
-            <label for="sw-cr-${c.key}" id="box-red-${c.key}" class="score-box box-red" data-sel-side="red" data-sel-key="${c.key}">
-              <input type="checkbox" id="sw-cr-${c.key}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span id="val-red-${c.key}">${c.max.toFixed(1)}</span>
+            <label for="sw-c${rightSide}-${c.key}" id="box-${rightSide}-${c.key}" class="score-box ${rBoxCls}" data-sel-side="${rightSide}" data-sel-key="${c.key}">
+              <input type="checkbox" id="sw-c${rightSide}-${c.key}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+              <span id="val-${rightSide}-${c.key}">${c.max.toFixed(1)}</span>
             </label>
           </div>`).join('');
       } else {
@@ -1198,6 +1248,14 @@
       // 1. Header
       const topBar = document.getElementById('topBar');
       topBar.classList.toggle('is-dual', dual);
+      topBar.classList.toggle('is-swapped', dual && isSwappedSides);
+
+      const swapBtn = document.getElementById('btnSwapSides');
+      if (swapBtn) {
+        swapBtn.style.display = dual ? 'inline-block' : 'none';
+        swapBtn.classList.toggle('is-active', dual && isSwappedSides);
+      }
+
       document.getElementById('tbCategory').textContent = boardState.categoryTitle || 'THI ĐẤU QUYỀN';
       document.getElementById('tbPoomsae').textContent = `${boardState.activePoomsae || 1} - ${pName}`;
       document.getElementById('tbJudgeId').textContent = myJudgeId;
@@ -1210,14 +1268,21 @@
       if (dual) {
         const bSum = calcSideSummary('blue');
         const rSum = calcSideSummary('red');
+        const leftData = isSwappedSides
+          ? { sum: rSum, subCol: '#fb7185', nameCol: '#fda4af', name: boardState.redName || 'HONG' }
+          : { sum: bSum, subCol: '#60a5fa', nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG' };
+        const rightData = isSwappedSides
+          ? { sum: bSum, subCol: '#60a5fa', nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG' }
+          : { sum: rSum, subCol: '#fb7185', nameCol: '#fda4af', name: boardState.redName || 'HONG' };
+
         leftInfo.innerHTML = `
-          <span class="tb-score-preview-big" style="color:#ffea00;">${bSum.total.toFixed(1)}</span>
-          <span class="tb-score-preview-sub" style="color:#60a5fa;">${bSum.accuracy.toFixed(1)} | ${bSum.presentation.toFixed(1)}</span>
-          <span class="tb-unit-name" style="color:#93c5fd;">${escapeHtml(boardState.blueName || 'CHUNG')}</span>`;
+          <span class="tb-score-preview-big" style="color:#ffea00;">${leftData.sum.total.toFixed(1)}</span>
+          <span class="tb-score-preview-sub" style="color:${leftData.subCol};">${leftData.sum.accuracy.toFixed(1)} | ${leftData.sum.presentation.toFixed(1)}</span>
+          <span class="tb-unit-name" style="color:${leftData.nameCol};">${escapeHtml(leftData.name)}</span>`;
         rightInfo.innerHTML = `
-          <span class="tb-unit-name" style="color:#fda4af;">${escapeHtml(boardState.redName || 'HONG')}</span>
-          <span class="tb-score-preview-sub" style="color:#fb7185;">${rSum.accuracy.toFixed(1)} | ${rSum.presentation.toFixed(1)}</span>
-          <span class="tb-score-preview-big" style="color:#ffea00;">${rSum.total.toFixed(1)}</span>`;
+          <span class="tb-unit-name" style="color:${rightData.nameCol};">${escapeHtml(rightData.name)}</span>
+          <span class="tb-score-preview-sub" style="color:${rightData.subCol};">${rightData.sum.accuracy.toFixed(1)} | ${rightData.sum.presentation.toFixed(1)}</span>
+          <span class="tb-score-preview-big" style="color:#ffea00;">${rightData.sum.total.toFixed(1)}</span>`;
 
         // Cập nhật số lần đếm trừ cho từng bên
         const bCnt = getSelectedCountObj('blue');
