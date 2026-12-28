@@ -346,11 +346,15 @@
       text-shadow: 0 0.45vh 1.2vh rgba(0, 0, 0, 0.65);
     }
     .half-score-split {
-      font-size: 2.55vh; font-weight: 900; color: #ffffff;
-      background: rgba(0, 0, 0, 0.4); padding: 0.45vh 1vw; border-radius: 0.75vh;
+      display: inline-flex; align-items: center; justify-content: center; gap: 1.1vw;
+      font-size: 3.35vh; font-weight: 900; font-variant-numeric: tabular-nums;
+      background: rgba(0, 0, 0, 0.42); padding: 0.45vh 1.3vw; border-radius: 0.8vh;
       border: 0.16vh solid rgba(255, 255, 255, 0.28);
-      line-height: 1.28;
+      line-height: 1.2;
     }
+    .half-score-split .split-acc { color: #ff9100; }
+    .half-score-split .split-sep { color: rgba(255, 255, 255, 0.38); font-weight: 700; }
+    .half-score-split .split-pres { color: #fff59d; }
     .half-score-note {
       font-size: 2vh; font-weight: 900; color: #fde047; line-height: 1.25;
     }
@@ -368,10 +372,10 @@
       line-height: 1.32; white-space: nowrap; z-index: 20;
     }
 
-    /* KHU VỰC TÊN VĐV / ĐƠN VỊ & TỔNG ĐIỂM TRONG CHẾ ĐỘ 1 BÊN */
+    /* KHU VỰC TÊN VĐV (1 HÀNG) / ĐƠN VỊ & TỔNG ĐIỂM TRONG CHẾ ĐỘ 1 BÊN */
     .single-main-area {
       display: grid;
-      grid-template-rows: 22% 38% 40%;
+      grid-template-rows: 20% 26% 54%;
       align-items: center;
       justify-items: center;
       text-align: center;
@@ -382,43 +386,41 @@
     }
     .single-unit {
       width: 100%;
-      font-size: 8.6vh; font-weight: 900; color: var(--gold); text-transform: uppercase;
+      height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8.4vh; font-weight: 900; color: var(--gold); text-transform: uppercase;
       letter-spacing: 0.06vw; line-height: 1.25; padding-top: 0.3vh;
       white-space: nowrap; overflow: visible;
       text-shadow: 0 0.35vh 1vh rgba(0, 0, 0, 0.58);
     }
     .single-name {
       width: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 8vh; font-weight: 900; color: #ffffff; text-transform: uppercase;
-      line-height: 1.26; overflow: visible;
+      height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8.2vh; font-weight: 900; color: #ffffff; text-transform: uppercase;
+      line-height: 1.25; white-space: nowrap; overflow: visible;
       text-shadow: 0 0.35vh 1vh rgba(0, 0, 0, 0.62);
     }
     .single-score-zone {
       width: 100%;
       height: 100%;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 1vh; min-width: 0;
+      gap: 1.3vh; min-width: 0;
     }
     .single-score-huge {
-      font-size: 16.5vh; font-weight: 900; line-height: 0.98; color: var(--gold);
+      font-size: 18vh; font-weight: 900; line-height: 0.96; color: var(--gold);
       font-variant-numeric: tabular-nums;
       text-shadow: 0 0.6vh 1.8vh rgba(0, 0, 0, 0.7);
     }
     .single-sub-cards {
-      display: flex; align-items: center; justify-content: center; gap: 1.6vw; flex-wrap: wrap;
+      display: inline-flex; align-items: center; justify-content: center; gap: 1.8vw;
+      background: rgba(0, 0, 0, 0.44); border: 0.22vh solid rgba(255, 255, 255, 0.28);
+      border-radius: 1.1vh; padding: 0.85vh 2.4vw;
+      font-variant-numeric: tabular-nums;
     }
-    .single-sub-pill {
-      display: flex; align-items: baseline; gap: 1vw;
-      background: rgba(0, 0, 0, 0.42); border: 0.22vh solid rgba(255, 255, 255, 0.26);
-      border-radius: 1.1vh; padding: 0.8vh 1.8vw;
-    }
-    .single-sub-pill span { font-size: 2.4vh; color: #cbd5e1; line-height: 1.28; }
-    .single-sub-pill strong { font-size: 4.2vh; color: #ffffff; font-variant-numeric: tabular-nums; }
-    .single-sub-pill.pill-acc { border-color: #38bdf8; }
-    .single-sub-pill.pill-acc strong { color: #7dd3fc; }
-    .single-sub-pill.pill-pres { border-color: #facc15; }
-    .single-sub-pill.pill-pres strong { color: #fde047; }
+    .single-sub-cards .split-acc { font-size: 5vh; font-weight: 900; color: #ff9100; line-height: 1.1; }
+    .single-sub-cards .split-sep { font-size: 4.2vh; font-weight: 700; color: rgba(255, 255, 255, 0.38); line-height: 1.1; }
+    .single-sub-cards .split-pres { font-size: 5vh; font-weight: 900; color: #fff59d; line-height: 1.1; }
     .single-extra-note { font-size: 2.25vh; color: #fda4af; font-weight: 900; line-height: 1.28; }
 
     /* THANH ĐÁY TIVI (TÊN BÀI QUYỀN TRÁI | ĐỒNG HỒ PHẢI GIỐNG ẢNH MẪU) */
@@ -2265,7 +2267,7 @@
               <div class="half-score-zone">
                 ${showScores && bDisplayScore != null ? `
                   <div class="half-score-big">${bDisplayScore.toFixed(3)}</div>
-                  <div class="half-score-split">${accShort}: ${bAccDisp.toFixed(3)} &nbsp;|&nbsp; TD: ${bPresDisp.toFixed(3)}</div>
+                  <div class="half-score-split"><span class="split-acc">${bAccDisp.toFixed(3)}</span><span class="split-sep">|</span><span class="split-pres">${bPresDisp.toFixed(3)}</span></div>
                   ${bSubNote ? `<div class="half-score-note">${escapeHtml(bSubNote)}</div>` : ''}
                 ` : ''}
                 ${isMatchEnd && res.winnerSide === 'blue' ? `<div class="half-win-pill">🏆 CHIẾN THẮNG</div>` : ''}
@@ -2284,7 +2286,7 @@
               <div class="half-score-zone">
                 ${showScores && rDisplayScore != null ? `
                   <div class="half-score-big">${rDisplayScore.toFixed(3)}</div>
-                  <div class="half-score-split">${accShort}: ${rAccDisp.toFixed(3)} &nbsp;|&nbsp; TD: ${rPresDisp.toFixed(3)}</div>
+                  <div class="half-score-split"><span class="split-acc">${rAccDisp.toFixed(3)}</span><span class="split-sep">|</span><span class="split-pres">${rPresDisp.toFixed(3)}</span></div>
                   ${rSubNote ? `<div class="half-score-note">${escapeHtml(rSubNote)}</div>` : ''}
                 ` : ''}
                 ${isMatchEnd && res.winnerSide === 'red' ? `<div class="half-win-pill">🏆 CHIẾN THẮNG</div>` : ''}
@@ -2322,13 +2324,14 @@
         arenaEl.innerHTML = `
           <div class="single-main-area">
             <div class="single-unit"><span class="fit-span">${escapeHtml(curState.athleteUnit || '')}</span></div>
-            <div class="single-name">${dispAth ? formatAthleteNameTwoLinesHTML(dispAth) : ''}</div>
+            <div class="single-name">${dispAth ? `<span class="fit-span">${escapeHtml(dispAth)}</span>` : ''}</div>
             <div class="single-score-zone">
               ${showScores && sCalc ? `
                 <div class="single-score-huge">${displayTotal.toFixed(3)}</div>
                 <div class="single-sub-cards">
-                  <div class="single-sub-pill pill-acc"><span>${accFull}</span><strong>${sCalc.accuracyAvg.toFixed(3)}</strong></div>
-                  <div class="single-sub-pill pill-pres"><span>TRÌNH DIỄN</span><strong>${sCalc.presentationAvg.toFixed(3)}</strong></div>
+                  <span class="split-acc">${sCalc.accuracyAvg.toFixed(3)}</span>
+                  <span class="split-sep">|</span>
+                  <span class="split-pres">${sCalc.presentationAvg.toFixed(3)}</span>
                 </div>
                 ${subNote ? `<div class="single-extra-note">${escapeHtml(subNote)}</div>` : ''}
               ` : ''}

@@ -563,10 +563,10 @@
 
     .crit-row-dual {
       display: grid;
-      grid-template-columns: 82px minmax(0, 1fr) 82px;
+      grid-template-columns: 78px minmax(0, 1fr) 78px;
       align-items: center;
-      gap: 8px;
-      padding: 6px 8px;
+      gap: 6px;
+      padding: 6px 6px;
       border-radius: 12px;
       background: linear-gradient(90deg, rgba(0, 165, 255, 0.36) 0%, rgba(29, 99, 255, 0.30) 36%, rgba(145, 58, 172, 0.28) 50%, rgba(255, 42, 85, 0.30) 64%, rgba(255, 96, 118, 0.36) 100%);
       border: 2px solid rgba(148, 163, 184, 0.35);
@@ -577,7 +577,7 @@
       background: linear-gradient(90deg, rgba(255, 96, 118, 0.36) 0%, rgba(255, 42, 85, 0.30) 36%, rgba(145, 58, 172, 0.28) 50%, rgba(29, 99, 255, 0.30) 64%, rgba(0, 165, 255, 0.36) 100%);
     }
     .criteria-list.is-freestyle .crit-row-dual {
-      flex: 0 0 46px; padding: 4px 8px;
+      flex: 0 0 46px; padding: 4px 6px;
     }
     .crit-row-dual.both-active {
       background: linear-gradient(90deg, rgba(0, 180, 255, 0.5) 0%, rgba(29, 99, 255, 0.44) 36%, rgba(162, 66, 190, 0.4) 50%, rgba(255, 46, 88, 0.44) 64%, rgba(255, 107, 128, 0.5) 100%);
@@ -589,12 +589,13 @@
     }
 
     .crit-label-txt {
+      display: inline-block;
       font-size: 21px;
       line-height: 1.2;
       color: #ffffff;
       font-weight: 900;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap;
       pointer-events: none;
     }
     .criteria-list.is-freestyle .crit-label-txt {
@@ -603,13 +604,13 @@
 
     .dual-crit-mid {
       position: relative;
-      text-align: center; cursor: pointer; min-width: 0; padding: 2px 3px;
+      text-align: center; cursor: pointer; min-width: 0; padding: 2px 2px;
       touch-action: manipulation;
       display: flex; align-items: center; justify-content: center;
-      height: 100%;
+      height: 100%; overflow: hidden;
     }
     .dual-crit-mid .crit-label-txt {
-      font-size: 20px;
+      font-size: 19px;
     }
     .criteria-list.is-freestyle .dual-crit-mid .crit-label-txt {
       font-size: 15px;
@@ -1774,25 +1775,36 @@
       requestAnimationFrame(fitHeaderAthleteNames);
     }
 
-    /* Tự động giảm cỡ chữ tên VĐV khi quá dài để hiện đủ 100%, giữ nguyên chiều cao vùng tên */
+    /* Tự động giảm cỡ chữ tên VĐV & tên tiêu chí khi quá dài để hiện đủ 100%, không bao giờ bị mất chữ (...) */
+    function fitInlineSpanToBox(span, availW, minPx = 9) {
+      if (!span || availW <= 0) return;
+      span.style.fontSize = '';
+      const basePx = parseFloat(window.getComputedStyle(span).fontSize) || 20;
+      const curW = span.scrollWidth;
+      if (curW <= availW) return;
+      let nextPx = Math.max(minPx, Math.floor(basePx * (availW / curW) * 0.96 * 2) / 2);
+      span.style.fontSize = nextPx + 'px';
+      let guard = 0;
+      while (guard < 20 && nextPx > minPx && span.scrollWidth > availW) {
+        nextPx = Math.max(minPx, nextPx - 0.5);
+        span.style.fontSize = nextPx + 'px';
+        guard++;
+      }
+    }
+
     function fitHeaderAthleteNames() {
       document.querySelectorAll('#padCanvas .tb-ath-name').forEach(box => {
-        const span = box.querySelector('.tb-ath-name-txt');
-        if (!span) return;
-        span.style.fontSize = '';
-        const availW = box.clientWidth;
-        if (availW <= 0) return;
-        const basePx = parseFloat(window.getComputedStyle(span).fontSize) || 20;
-        const curW = span.scrollWidth;
-        if (curW <= availW) return;
-        let nextPx = Math.max(9, Math.floor(basePx * (availW / curW) * 0.96 * 2) / 2);
-        span.style.fontSize = nextPx + 'px';
-        let guard = 0;
-        while (guard < 16 && nextPx > 9 && span.scrollWidth > availW) {
-          nextPx = Math.max(9, nextPx - 0.5);
-          span.style.fontSize = nextPx + 'px';
-          guard++;
-        }
+        fitInlineSpanToBox(box.querySelector('.tb-ath-name-txt'), box.clientWidth, 9);
+      });
+      document.querySelectorAll('#criteriaList .dual-crit-mid').forEach(mid => {
+        fitInlineSpanToBox(mid.querySelector('.crit-label-txt'), mid.clientWidth - 4, 10);
+      });
+      document.querySelectorAll('#criteriaList .crit-row-single').forEach(row => {
+        const lbl = row.querySelector('.crit-label-txt');
+        const box = row.querySelector('.score-box');
+        if (!lbl) return;
+        const availW = row.clientWidth - (box ? box.offsetWidth : 86) - 34;
+        fitInlineSpanToBox(lbl, availW, 11);
       });
     }
 
