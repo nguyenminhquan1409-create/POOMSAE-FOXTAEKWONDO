@@ -479,43 +479,106 @@
 
     #desk-panel {
       position: fixed; bottom: 0; left: 22vw; right: 0; width: 78vw; height: 34vh;
-      background: #080c17; border-top: 0.3vh solid var(--gold); z-index: 4000;
+      background: #060a14; border-top: 0.3vh solid var(--gold); z-index: 4000;
       display: none; flex-direction: column; justify-content: space-between;
-      padding: 0.75vh 1vw; gap: 0.65vh; overflow: hidden;
+      padding: 0.9vh 0.95vw; gap: 0.85vh; overflow: hidden;
     }
     body.thuky-mode #desk-panel { display: flex; }
 
-    .desk-row { display: flex; align-items: stretch; gap: 0.6vw; width: 100%; }
+    .desk-row {
+      display: flex; align-items: stretch; gap: 0.7vw; width: 100%; min-height: 0;
+    }
+    .desk-row-main { flex: 1.55; }
+    .desk-row-sub { flex: 0 0 11vh; }
+
     .desk-box {
-      background: #0f172a; border: 0.15vh solid #263759; border-radius: 0.8vh;
-      padding: 0.6vh 0.7vw; display: flex; flex-direction: column; justify-content: center; gap: 0.48vh;
+      background: linear-gradient(180deg, #10192e 0%, #0b1222 100%);
+      border: 0.16vh solid #283c63; border-radius: 0.95vh;
+      padding: 0.85vh 0.8vw;
+      display: flex; flex-direction: column; justify-content: space-between;
+      gap: 0.75vh; min-width: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .desk-box-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5vw; height: 2.8vh; flex-shrink: 0;
     }
     .desk-box-title {
-      font-size: 1.2vh; font-weight: 900; color: var(--gold); letter-spacing: 0.03vw;
-      text-transform: uppercase;
+      font-size: 1.28vh; font-weight: 900; color: var(--gold); letter-spacing: 0.04vw;
+      text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .desk-btn-row {
+      display: flex; align-items: stretch; gap: 0.42vw; flex: 1; min-height: 0;
     }
     .d-btn {
-      border: none; border-radius: 0.55vh; padding: 0.7vh 0.75vw; font-weight: 900;
-      font-size: 1.45vh; color: #fff; cursor: pointer; text-transform: uppercase;
-      font-family: 'RobotoNumbers', Verdana, sans-serif; transition: 0.15s; white-space: nowrap;
-      display: inline-flex; align-items: center; justify-content: center; gap: 0.3vw;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.65vh;
+      padding: 0.5vh 0.65vw;
+      font-weight: 900;
+      font-size: 1.5vh;
+      color: #fff;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-family: 'RobotoNumbers', Verdana, sans-serif;
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35vw;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
-    .d-btn:hover { filter: brightness(1.15); }
+    .d-btn:hover { filter: brightness(1.13); }
     .d-btn:active { transform: scale(0.97); }
+    .d-btn:disabled { cursor: not-allowed; filter: saturate(0.45); }
+
+    .d-btn-sm {
+      height: 2.8vh;
+      padding: 0 0.65vw;
+      font-size: 1.18vh;
+      border-radius: 0.5vh;
+    }
+    .d-btn-ctrl {
+      height: 4.5vh;
+      padding: 0 0.7vw;
+      font-size: 1.42vh;
+    }
+    textarea.d-input { height: auto !important; padding: 0.65vh 0.6vw; }
     .d-input, .d-select {
-      background: #050a14; color: #fff; border: 0.15vh solid #334a73; border-radius: 0.45vh;
-      padding: 0.45vh 0.5vw; font-size: 1.45vh; font-weight: 900;
+      background: #050a14; color: #fff; border: 0.16vh solid #334a73; border-radius: 0.6vh;
+      padding: 0 0.55vw; height: 4.5vh; font-size: 1.42vh; font-weight: 900;
       font-family: 'RobotoNumbers', Verdana, sans-serif; outline: none;
     }
     .d-input:focus, .d-select:focus { border-color: var(--gold); }
 
-    .judge-mini-chip {
-      display: inline-flex; align-items: center; gap: 0.3vw;
-      background: #050a14; border: 0.15vh solid #334a73; border-radius: 0.5vh;
-      padding: 0.35vh 0.5vw; font-size: 1.28vh; font-weight: 900;
+    .desk-ded-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #050a14; border: 0.16vh solid #334a73; border-radius: 0.65vh;
+      padding: 0 0.55vw; font-size: 1.38vh; font-weight: 900; color: #fde047;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
     }
-    .judge-mini-chip.done { border-color: var(--emerald); color: var(--emerald); }
-    .judge-mini-chip.on { border-color: var(--cyan); color: #7dd3fc; }
+
+    .desk-sub-group {
+      display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+    }
+    .desk-sub-divider {
+      width: 1px; align-self: stretch; background: #263759; margin: 0.2vh 0.15vw;
+    }
+
+    #deskJudgeChips {
+      display: flex; align-items: stretch; gap: 0.42vw; height: 4.5vh; flex-wrap: nowrap;
+    }
+    .judge-mini-chip {
+      flex: 1; min-width: 0; height: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.28vw;
+      background: #050a14; border: 0.16vh solid #334a73; border-radius: 0.6vh;
+      padding: 0 0.45vw; font-size: 1.32vh; font-weight: 900; color: #cbd5e1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .judge-mini-chip.done { border-color: var(--emerald); color: var(--emerald); background: rgba(0, 230, 118, 0.1); }
+    .judge-mini-chip.on { border-color: var(--cyan); color: #7dd3fc; background: rgba(56, 189, 248, 0.1); }
 
     .overlay-modal {
       position: fixed; inset: 0; background: rgba(2, 6, 18, 0.88); backdrop-filter: blur(8px);
@@ -787,103 +850,113 @@
 
   <!-- BẢNG ĐIỀU KHIỂN BÀN THƯ KÝ (34vh DƯỚI ĐÁY) -->
   <div id="desk-panel">
-    <!-- HÀNG 1 -->
-    <div class="desk-row" style="flex:1;">
-      <!-- Cụm 1: Chế độ 2 VĐV / Lần lượt, Chung/Hong, Bài 1/2 & Bốc thăm quyền -->
-      <div class="desk-box" style="flex:1.45;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="desk-box-title">1. Lượt thi &amp; Bốc thăm Bài quyền</span>
-          <button id="btnToggleDual" class="d-btn" style="background:#0d9488; padding:0.28vh 0.55vw; font-size:1.15vh;" onclick="togglePerformMode()" title="Chuyển giữa 2 VĐV thi cùng lúc và đi lần lượt">👥 2 VĐV CÙNG LÚC</button>
+    <!-- HÀNG 1: 3 CỤM CHÍNH ĐỒNG ĐỀU CHIỀU CAO & THẲNG HÀNG -->
+    <div class="desk-row desk-row-main">
+      <!-- Cụm 1: Lượt thi, Bài quyền & Bốc thăm tại sân -->
+      <div class="desk-box" style="flex:1.25;">
+        <div class="desk-box-hdr">
+          <span class="desk-box-title">1. Lượt thi &amp; Bài quyền</span>
+          <button id="btnToggleDual" class="d-btn d-btn-sm" style="background:#0d9488; flex-shrink:0;" onclick="togglePerformMode()" title="Chuyển giữa 2 VĐV thi cùng lúc và đi lần lượt">👥 2 VĐV CÙNG LÚC</button>
         </div>
-        <div style="display:flex; gap:0.32vw;">
-          <button id="btnSideBlue" class="d-btn" style="background:#1d4ed8; flex:1; padding:0.65vh 0.35vw; font-size:1.38vh;" onclick="switchActiveTurn('blue', 1)">🔵 CHUNG</button>
-          <button id="btnSideRed" class="d-btn" style="background:#be123c; flex:1; padding:0.65vh 0.35vw; font-size:1.38vh;" onclick="switchActiveTurn('red', 1)">🔴 HONG</button>
-          <button id="btnPoom1" class="d-btn" style="background:#334155; flex:0.75; padding:0.65vh 0.35vw; font-size:1.38vh;" onclick="switchActivePoomsae(1)">Bài 1</button>
-          <button id="btnPoom2" class="d-btn" style="background:#334155; flex:0.75; padding:0.65vh 0.35vw; font-size:1.38vh;" onclick="switchActivePoomsae(2)">Bài 2</button>
+        <div class="desk-btn-row">
+          <button id="btnSideBlue" class="d-btn" style="background:#1d4ed8; flex:1.05;" onclick="switchActiveTurn('blue', 1)">🔵 CHUNG</button>
+          <button id="btnSideRed" class="d-btn" style="background:#be123c; flex:1.05;" onclick="switchActiveTurn('red', 1)">🔴 HONG</button>
+          <button id="btnPoom1" class="d-btn" style="background:#334155; flex:0.85;" onclick="switchActivePoomsae(1)">BÀI 1</button>
+          <button id="btnPoom2" class="d-btn" style="background:#334155; flex:0.85;" onclick="switchActivePoomsae(2)">BÀI 2</button>
         </div>
-        <div style="display:flex; gap:0.32vw;">
-          <button class="d-btn" style="background:#f59e0b; color:#000; flex:1.35; padding:0.68vh 0.45vw;" onclick="startCourtPoomsaeDraw()">🎲 BỐC THĂM QUYỀN</button>
-          <button class="d-btn" style="background:#0284c7; flex:0.95; padding:0.68vh 0.45vw;" onclick="openDrawSettingsModal()">⚙️ Cài bài (<span id="deskDrawPoolBadge">7</span>)</button>
+        <div class="desk-btn-row">
+          <button class="d-btn" style="background:#f59e0b; color:#000; flex:1.35;" onclick="startCourtPoomsaeDraw()">🎲 BỐC THĂM QUYỀN</button>
+          <button class="d-btn" style="background:#0284c7; flex:1;" onclick="openDrawSettingsModal()">⚙️ CÀI BÀI (<span id="deskDrawPoolBadge">7</span>)</button>
         </div>
       </div>
 
-      <!-- Cụm 2: Đồng hồ bài quyền & Phạt lỗi (tự tách Xanh / Đỏ khi 2 VĐV cùng lúc) -->
-      <div class="desk-box" style="flex:1.38;">
-        <div class="desk-box-title">2. Đồng hồ Quyền &amp; Phạt (-0.3)</div>
-        <div style="display:flex; gap:0.35vw;">
-          <button id="btnStartTimer" class="d-btn" style="background:#15803d; flex:1.25;" onclick="togglePoomsaeTimer()">▶ BẮT ĐẦU</button>
-          <button class="d-btn" style="background:#475569; flex:0.95;" onclick="resetPoomsaeTimer()">↺ Đặt giờ</button>
-          <button class="d-btn" style="background:#ca8a04; color:#000; flex:0.85;" onclick="startRest30s()">Nghỉ 30s</button>
+      <!-- Cụm 2: Đồng hồ Quyền & Phạt lỗi (-0.3) -->
+      <div class="desk-box" style="flex:1.25;">
+        <div class="desk-box-hdr">
+          <span class="desk-box-title">2. Đồng hồ Quyền &amp; Phạt (-0.3)</span>
+        </div>
+        <div class="desk-btn-row">
+          <button id="btnStartTimer" class="d-btn" style="background:#16a34a; flex:1.3;" onclick="togglePoomsaeTimer()">▶ BẮT ĐẦU</button>
+          <button class="d-btn" style="background:#475569; flex:0.95;" onclick="resetPoomsaeTimer()">↺ ĐẶT GIỜ</button>
+          <button class="d-btn" style="background:#d97706; color:#000; flex:0.95;" onclick="startRest30s()">⏱ NGHỈ 30S</button>
         </div>
         <!-- Hàng phạt chế độ 1 VĐV -->
-        <div id="deskSingleDedRow" style="display:flex; gap:0.35vw; align-items:center;">
-          <button class="d-btn" style="background:#b91c1c; flex:1;" onclick="changeDeduction('single', 0.3)">Phạt -0.3</button>
-          <button class="d-btn" style="background:#334155; flex:1;" onclick="changeDeduction('single', -0.3)">Bỏ phạt</button>
-          <span id="deskDedLabel" style="font-size:1.4vh; font-weight:900; color:#fb7185; min-width:5.2vw; text-align:center;">Phạt: 0.0</span>
+        <div id="deskSingleDedRow" class="desk-btn-row">
+          <button class="d-btn" style="background:#dc2626; flex:1.1;" onclick="changeDeduction('single', 0.3)">PHẠT -0.3</button>
+          <button class="d-btn" style="background:#334155; flex:0.9;" onclick="changeDeduction('single', -0.3)">↺ BỎ PHẠT</button>
+          <span id="deskDedLabel" class="desk-ded-pill" style="color:#fb7185; min-width:7vw;">Phạt: -0.0</span>
         </div>
         <!-- Hàng phạt chế độ 2 VĐV cùng lúc -->
-        <div id="deskDualDedRow" style="display:none; gap:0.3vw; align-items:center;">
-          <button class="d-btn" style="background:#1d4ed8; flex:1; padding:0.62vh 0.25vw; font-size:1.28vh;" onclick="changeDeduction('blue', 0.3)">-0.3 XANH</button>
-          <button class="d-btn" style="background:#334155; padding:0.62vh 0.4vw; font-size:1.25vh;" onclick="changeDeduction('blue', -0.3)" title="Bỏ phạt Xanh">↺X</button>
-          <span id="deskDualDedLabel" style="font-size:1.22vh; font-weight:900; color:#fde047; white-space:nowrap; padding:0 0.2vw;">X:0.0 | Đ:0.0</span>
-          <button class="d-btn" style="background:#b91c1c; flex:1; padding:0.62vh 0.25vw; font-size:1.28vh;" onclick="changeDeduction('red', 0.3)">-0.3 ĐỎ</button>
-          <button class="d-btn" style="background:#334155; padding:0.62vh 0.4vw; font-size:1.25vh;" onclick="changeDeduction('red', -0.3)" title="Bỏ phạt Đỏ">↺Đ</button>
+        <div id="deskDualDedRow" class="desk-btn-row" style="display:none;">
+          <button class="d-btn" style="background:#1d4ed8; flex:1; padding:0 0.35vw; font-size:1.4vh;" onclick="changeDeduction('blue', 0.3)">-0.3 XANH</button>
+          <button class="d-btn" style="background:#334155; flex:0 0 2.8vw; padding:0; font-size:1.35vh;" onclick="changeDeduction('blue', -0.3)" title="Bỏ phạt Xanh">↺X</button>
+          <span id="deskDualDedLabel" class="desk-ded-pill" style="flex:0 0 auto; font-size:1.3vh;">X:-0.0 | Đ:-0.0</span>
+          <button class="d-btn" style="background:#dc2626; flex:1; padding:0 0.35vw; font-size:1.4vh;" onclick="changeDeduction('red', 0.3)">-0.3 ĐỎ</button>
+          <button class="d-btn" style="background:#334155; flex:0 0 2.8vw; padding:0; font-size:1.35vh;" onclick="changeDeduction('red', -0.3)" title="Bỏ phạt Đỏ">↺Đ</button>
         </div>
       </div>
 
-      <!-- Cụm 3: Quy trình Chấm & Công bố điểm -->
-      <div class="desk-box" style="flex:1.65;">
-        <div class="desk-box-title">3. Công bố điểm lên Tivi &amp; Trả kết quả về Schema</div>
-        <div style="display:flex; gap:0.4vw;">
-          <button class="d-btn" style="background:#0284c7; flex:1;" onclick="openJudgeScoring()">📝 MỞ CHẤM</button>
-          <button class="d-btn" style="background:#16a34a; flex:1.25;" onclick="revealCurrentScore()">✨ CÔNG BỐ ĐIỂM</button>
-          <button class="d-btn" style="background:#d97706; color:#000; flex:0.95;" onclick="reopenJudgesEdit()">🔓 Mở sửa</button>
+      <!-- Cụm 3: Quy trình Chấm, Công bố điểm & Đồng bộ Schema -->
+      <div class="desk-box" style="flex:1.5;">
+        <div class="desk-box-hdr">
+          <span class="desk-box-title">3. Công bố điểm lên Tivi &amp; Đồng bộ Schema</span>
         </div>
-        <div style="display:flex; gap:0.4vw;">
-          <button class="d-btn" style="background:#7c3aed; flex:1.25;" onclick="showFinalResultAndSyncSchema()">🏆 KẾT THÚC &amp; ĐẨY VỀ SCHEMA</button>
-          <button class="d-btn" style="background:#0f766e; flex:0.75;" onclick="printPoomsaeReport()">🖨️ In A4</button>
-          <button class="d-btn" style="background:#0369a1; flex:0.65;" onclick="openTvWindow()">📺 TIVI</button>
+        <div class="desk-btn-row">
+          <button class="d-btn" style="background:#0284c7; flex:1;" onclick="openJudgeScoring()">📝 MỞ CHẤM</button>
+          <button class="d-btn" style="background:#16a34a; flex:1.3;" onclick="revealCurrentScore()">✨ CÔNG BỐ ĐIỂM</button>
+          <button class="d-btn" style="background:#d97706; color:#000; flex:0.95;" onclick="reopenJudgesEdit()">🔓 MỞ SỬA</button>
+        </div>
+        <div class="desk-btn-row">
+          <button class="d-btn" style="background:#7c3aed; flex:1.5;" onclick="showFinalResultAndSyncSchema()">🏆 KẾT THÚC &amp; ĐẨY SCHEMA</button>
+          <button class="d-btn" style="background:#0f766e; flex:0.75;" onclick="printPoomsaeReport()">🖨️ IN A4</button>
+          <button class="d-btn" style="background:#0369a1; flex:0.7;" onclick="openTvWindow()">📺 TIVI</button>
         </div>
       </div>
     </div>
 
-    <!-- HÀNG 2 -->
-    <div class="desk-row">
-      <div class="desk-box" style="flex:0 0 auto; flex-direction:row; align-items:center; gap:0.6vw;">
-        <div>
-          <div class="desk-box-title">Hội đồng Giám định</div>
-          <div style="display:flex; gap:0.35vw; margin-top:0.3vh;">
-            <button id="btnJC3" class="d-btn" style="background:#334155; padding:0.52vh 0.65vw;" onclick="setJudgeCount(3)">3 TT</button>
-            <button id="btnJC5" class="d-btn" style="background:#16a34a; padding:0.52vh 0.65vw;" onclick="setJudgeCount(5)">5 TT</button>
-            <button id="btnJC7" class="d-btn" style="background:#334155; padding:0.52vh 0.65vw;" onclick="setJudgeCount(7)">7 TT</button>
+    <!-- HÀNG 2: CẤU HÌNH HỘI ĐỒNG + LINK/QR TRỌNG TÀI + TRẠNG THÁI PHIẾU CHẤM -->
+    <div class="desk-row desk-row-sub">
+      <div class="desk-box" style="flex:1.12; flex-direction:row; align-items:stretch; gap:0.65vw;">
+        <div class="desk-sub-group" style="flex:0 0 auto;">
+          <div class="desk-box-hdr"><span class="desk-box-title">Hội đồng</span></div>
+          <div style="display:flex; gap:0.35vw;">
+            <button id="btnJC3" class="d-btn d-btn-ctrl" style="background:#334155; min-width:3.6vw;" onclick="setJudgeCount(3)">3 TT</button>
+            <button id="btnJC5" class="d-btn d-btn-ctrl" style="background:#16a34a; min-width:3.6vw;" onclick="setJudgeCount(5)">5 TT</button>
+            <button id="btnJC7" class="d-btn d-btn-ctrl" style="background:#334155; min-width:3.6vw;" onclick="setJudgeCount(7)">7 TT</button>
           </div>
         </div>
-        <div style="border-left:1px solid #263759; padding-left:0.6vw;">
-          <div class="desk-box-title">Loại quyền (Tự sync)</div>
-          <select id="deskPoomsaeType" class="d-select" style="margin-top:0.3vh;" onchange="overridePoomsaeType()">
+
+        <div class="desk-sub-divider"></div>
+
+        <div class="desk-sub-group" style="flex:0 0 auto;">
+          <div class="desk-box-hdr"><span class="desk-box-title">Loại quyền</span></div>
+          <select id="deskPoomsaeType" class="d-select" style="min-width:10.5vw;" onchange="overridePoomsaeType()">
             <option value="recognized">Tiêu chuẩn (4+6)</option>
             <option value="freestyle">Sáng tạo (6+4)</option>
           </select>
         </div>
-        <div style="border-left:1px solid #263759; padding-left:0.6vw;">
-          <div class="desk-box-title">Mật khẩu &amp; Gửi Link TT</div>
-          <div style="display:flex; gap:0.35vw; margin-top:0.3vh; align-items:center;">
-            <input id="judgeCommonPw" class="d-input" style="width:5.2vw; text-align:center;" placeholder="MK trống" onchange="saveJudgePassword()">
-            <button class="d-btn" style="background:#f59e0b; color:#000; padding:0.52vh 0.7vw; font-size:1.35vh;" onclick="openRefLinkModal()" title="Hiện mã QR &amp; Copy link trang Trọng tài (trongtai.html) gửi qua Zalo">📱 Link / QR TT</button>
+
+        <div class="desk-sub-divider"></div>
+
+        <div class="desk-sub-group" style="flex:1; min-width:0;">
+          <div class="desk-box-hdr"><span class="desk-box-title">Mật khẩu &amp; Gửi Link TT</span></div>
+          <div style="display:flex; gap:0.4vw; align-items:center;">
+            <input id="judgeCommonPw" class="d-input" style="width:5.6vw; text-align:center;" placeholder="MK trống" onchange="saveJudgePassword()">
+            <button class="d-btn d-btn-ctrl" style="background:#f59e0b; color:#000; flex:1;" onclick="openRefLinkModal()" title="Hiện mã QR &amp; Copy link trang Trọng tài (trongtai.html) gửi qua Zalo">📱 LINK / QR TT</button>
           </div>
         </div>
       </div>
 
-      <div class="desk-box" style="flex:1; min-width:0;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span class="desk-box-title">Trạng thái phiếu chấm Giám định (<span id="deskSubCount">0/5</span>)</span>
-          <div style="display:flex; gap:0.4vw;">
-            <button class="d-btn" style="background:#0284c7; padding:0.35vh 0.6vw; font-size:1.2vh;" onclick="simulateOneNextJudge()" title="Giả lập 1 trọng tài tiếp theo gửi điểm để xem hiệu ứng sáng từng ô">⚡ +1 TT mẫu</button>
-            <button class="d-btn" style="background:#475569; padding:0.35vh 0.6vw; font-size:1.2vh;" onclick="simulateDemoScores()" title="Điền thử điểm mẫu cả hội đồng để kiểm tra tự động công bố">⚡ Test tất cả</button>
-            <button class="d-btn" style="background:#991b1b; padding:0.35vh 0.6vw; font-size:1.2vh;" onclick="resetCurrentJudgesScores()">Xóa phiếu bài này</button>
+      <div class="desk-box" style="flex:1.18; min-width:0;">
+        <div class="desk-box-hdr">
+          <span class="desk-box-title">Phiếu chấm Giám định (<span id="deskSubCount">0/5</span>)</span>
+          <div style="display:flex; gap:0.38vw; flex-shrink:0;">
+            <button class="d-btn d-btn-sm" style="background:#0284c7;" onclick="simulateOneNextJudge()" title="Giả lập 1 trọng tài tiếp theo gửi điểm để xem hiệu ứng sáng từng ô">⚡ +1 TT MẪU</button>
+            <button class="d-btn d-btn-sm" style="background:#475569;" onclick="simulateDemoScores()" title="Điền thử điểm mẫu cả hội đồng để kiểm tra tự động công bố">⚡ TEST TẤT CẢ</button>
+            <button class="d-btn d-btn-sm" style="background:#b91c1c;" onclick="resetCurrentJudgesScores()">XÓA PHIẾU</button>
           </div>
         </div>
-        <div id="deskJudgeChips" style="display:flex; gap:0.38vw; flex-wrap:wrap; align-items:center;"></div>
+        <div id="deskJudgeChips"></div>
       </div>
     </div>
   </div>
@@ -2194,110 +2267,7 @@
 
     function saveDrawConfigToStorage() {
       try { localStorage.setItem(DRAW_STORAGE_KEY, JSON.stringify(drawConfig)); } catch (e) {}
-  
-    /* ================= GỬI LINK & MÃ QR TRANG TRỌNG TÀI (trongtai.html CHUNG 1 REPO) ================= */
-    function buildRefUrl(includePw = false) {
-      let urlObj;
-      try {
-        urlObj = new URL('trongtai.html', window.location.href);
-        urlObj.search = '';
-        urlObj.hash = '';
-      } catch (e) {
-        const cleanBase = window.location.href.split('?')[0].split('#')[0];
-        const dir = cleanBase.substring(0, cleanBase.lastIndexOf('/') + 1);
-        return dir + 'trongtai.html';
-      }
-      if (includePw) {
-        const pw = (document.getElementById('judgeCommonPw') ? document.getElementById('judgeCommonPw').value : '').trim();
-        if (pw) urlObj.searchParams.set('pw', pw);
-      }
-      return urlObj.href;
-    }
-
-    function openRefLinkModal() {
-      const chk = document.getElementById('refIncludePwChk');
-      if (chk) chk.checked = false;
-      refreshRefLinkModal();
-      document.getElementById('refLinkModal').style.display = 'flex';
-    }
-
-    function closeRefLinkModal() {
-      document.getElementById('refLinkModal').style.display = 'none';
-    }
-
-    function refreshRefLinkModal() {
-      const includePw = !!(document.getElementById('refIncludePwChk') && document.getElementById('refIncludePwChk').checked);
-      const pw = (document.getElementById('judgeCommonPw') ? document.getElementById('judgeCommonPw').value : '').trim();
-      const refUrl = buildRefUrl(includePw);
-
-      const inp = document.getElementById('refLinkInput');
-      if (inp) inp.value = refUrl;
-
-      const pwHint = document.getElementById('refPwHint');
-      if (pwHint) {
-        pwHint.innerHTML = pw
-          ? `Mật khẩu trọng tài hiện tại: <span style="color:#ffea00;">${escapeHtml(pw)}</span>${includePw ? ' (đã nhúng sẵn vào QR/Link)' : ''}`
-          : 'Đang mở tự do (không đặt mật khẩu trọng tài)';
-      }
-
-      const warn = document.getElementById('refLocalWarn');
-      if (warn) warn.style.display = (window.location.protocol === 'file:') ? 'block' : 'none';
-
-      const qrBox = document.getElementById('refQrContainer');
-      if (qrBox) {
-        qrBox.innerHTML = '';
-        if (typeof QRCode === 'function') {
-          try {
-            new QRCode(qrBox, {
-              text: refUrl,
-              width: 215,
-              height: 215,
-              colorDark: '#000000',
-              colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          } catch (err) {
-            qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
-          }
-        } else {
-          qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
-        }
-      }
-    }
-
-    function copyRefLinkToClipboard() {
-      const inp = document.getElementById('refLinkInput');
-      const btn = document.getElementById('btnCopyRefLink');
-      if (!inp) return;
-      const text = inp.value;
-      const onCopied = () => {
-        if (btn) {
-          const old = btn.textContent;
-          btn.textContent = '✅ ĐÃ COPY!';
-          btn.style.background = '#059669';
-          setTimeout(() => { btn.textContent = old; btn.style.background = '#16a34a'; }, 1600);
-        }
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(onCopied).catch(() => {
-          inp.select();
-          document.execCommand('copy');
-          onCopied();
-        });
-      } else {
-        inp.select();
-        document.execCommand('copy');
-        onCopied();
-      }
-    }
-
-    function openRefPageNewTab() {
-      const inp = document.getElementById('refLinkInput');
-      const url = (inp && inp.value) ? inp.value : buildRefUrl(false);
-      window.open(url, '_blank');
-    }
-
-    updateDeskDrawPoolBadge();
+      updateDeskDrawPoolBadge();
     }
 
     function getConfiguredDrawPool(cfg = drawConfig) {
@@ -2642,6 +2612,109 @@
         drawData: null
       });
     }
+
+    /* ================= GỬI LINK & MÃ QR TRANG TRỌNG TÀI (trongtai.html CHUNG 1 REPO) ================= */
+    function buildRefUrl(includePw = false) {
+      let urlObj;
+      try {
+        urlObj = new URL('trongtai.html', window.location.href);
+        urlObj.search = '';
+        urlObj.hash = '';
+      } catch (e) {
+        const cleanBase = window.location.href.split('?')[0].split('#')[0];
+        const dir = cleanBase.substring(0, cleanBase.lastIndexOf('/') + 1);
+        return dir + 'trongtai.html';
+      }
+      if (includePw) {
+        const pw = (document.getElementById('judgeCommonPw') ? document.getElementById('judgeCommonPw').value : '').trim();
+        if (pw) urlObj.searchParams.set('pw', pw);
+      }
+      return urlObj.href;
+    }
+
+    function openRefLinkModal() {
+      const chk = document.getElementById('refIncludePwChk');
+      if (chk) chk.checked = false;
+      refreshRefLinkModal();
+      document.getElementById('refLinkModal').style.display = 'flex';
+    }
+
+    function closeRefLinkModal() {
+      document.getElementById('refLinkModal').style.display = 'none';
+    }
+
+    function refreshRefLinkModal() {
+      const includePw = !!(document.getElementById('refIncludePwChk') && document.getElementById('refIncludePwChk').checked);
+      const pw = (document.getElementById('judgeCommonPw') ? document.getElementById('judgeCommonPw').value : '').trim();
+      const refUrl = buildRefUrl(includePw);
+
+      const inp = document.getElementById('refLinkInput');
+      if (inp) inp.value = refUrl;
+
+      const pwHint = document.getElementById('refPwHint');
+      if (pwHint) {
+        pwHint.innerHTML = pw
+          ? `Mật khẩu trọng tài hiện tại: <span style="color:#ffea00;">${escapeHtml(pw)}</span>${includePw ? ' (đã nhúng sẵn vào QR/Link)' : ''}`
+          : 'Đang mở tự do (không đặt mật khẩu trọng tài)';
+      }
+
+      const warn = document.getElementById('refLocalWarn');
+      if (warn) warn.style.display = (window.location.protocol === 'file:') ? 'block' : 'none';
+
+      const qrBox = document.getElementById('refQrContainer');
+      if (qrBox) {
+        qrBox.innerHTML = '';
+        if (typeof QRCode === 'function') {
+          try {
+            new QRCode(qrBox, {
+              text: refUrl,
+              width: 215,
+              height: 215,
+              colorDark: '#000000',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (err) {
+            qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
+          }
+        } else {
+          qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=215x215&data=${encodeURIComponent(refUrl)}" alt="QR Trọng tài" width="215" height="215">`;
+        }
+      }
+    }
+
+    function copyRefLinkToClipboard() {
+      const inp = document.getElementById('refLinkInput');
+      const btn = document.getElementById('btnCopyRefLink');
+      if (!inp) return;
+      const text = inp.value;
+      const onCopied = () => {
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = '✅ ĐÃ COPY!';
+          btn.style.background = '#059669';
+          setTimeout(() => { btn.textContent = old; btn.style.background = '#16a34a'; }, 1600);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+          inp.select();
+          document.execCommand('copy');
+          onCopied();
+        });
+      } else {
+        inp.select();
+        document.execCommand('copy');
+        onCopied();
+      }
+    }
+
+    function openRefPageNewTab() {
+      const inp = document.getElementById('refLinkInput');
+      const url = (inp && inp.value) ? inp.value : buildRefUrl(false);
+      window.open(url, '_blank');
+    }
+
 
     updateDeskDrawPoolBadge();
     attachJudgesSessionListener(curState.sessionKey);
