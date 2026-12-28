@@ -116,23 +116,50 @@
       background: linear-gradient(180deg, rgba(2, 6, 15, 0.88) 0%, rgba(4, 10, 22, 0.35) 100%);
     }
     .tb-side-line {
-      display: flex; align-items: baseline; gap: 8px; min-width: 0;
+      display: flex; align-items: center; gap: 10px; min-width: 0;
     }
-    .tb-side-left { justify-content: flex-start; text-align: left; }
-    .tb-side-right { justify-content: flex-end; text-align: right; }
+    .tb-side-left { justify-content: space-between; text-align: left; }
+    .tb-side-right { justify-content: space-between; text-align: right; }
+    .tb-side-right.is-single-scores { justify-content: flex-end; }
 
+    .tb-ath-block {
+      display: flex; flex-direction: column; justify-content: center;
+      min-width: 0; flex: 1; gap: 1px;
+    }
+    .tb-ath-block.align-left { align-items: flex-start; text-align: left; }
+    .tb-ath-block.align-right { align-items: flex-end; text-align: right; }
+
+    .tb-ath-name {
+      font-size: clamp(13px, min(2.8vh, 1.8vw), 22px); font-weight: 900; color: #e2e8f0;
+      line-height: 1.25; padding-top: 1px; max-width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tb-ath-unit {
+      font-size: clamp(10px, min(2vh, 1.25vw), 15px); font-weight: 800; color: #cbd5e1;
+      line-height: 1.2; max-width: 100%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase; opacity: 0.9;
+    }
+
+    .tb-scores-inline {
+      display: flex; align-items: baseline; gap: 7px; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
     .tb-score-preview-big {
       font-size: clamp(22px, min(5.4vh, 3.3vw), 40px); font-weight: 900; color: #ffea00;
       line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
     }
-    .tb-score-preview-sub {
-      font-size: clamp(13px, min(2.8vh, 1.75vw), 22px); font-weight: 900; color: #94a3b8;
-      font-variant-numeric: tabular-nums; flex-shrink: 0;
+    .tb-score-acc {
+      font-size: clamp(14px, min(3vh, 1.85vw), 23px); font-weight: 900; color: #ff9100;
+      line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
     }
-    .tb-unit-name {
-      font-size: clamp(13px, min(2.8vh, 1.8vw), 22px); font-weight: 900; color: #e2e8f0;
-      line-height: 1.3; padding-top: 1px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    .tb-score-pres {
+      font-size: clamp(14px, min(3vh, 1.85vw), 23px); font-weight: 900; color: #fff59d;
+      line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
+    }
+    .tb-score-sep {
+      font-size: clamp(12px, min(2.4vh, 1.5vw), 18px); font-weight: 700; color: #64748b;
+      line-height: 1; flex-shrink: 0;
     }
 
     .tb-center {
@@ -170,11 +197,14 @@
       overflow: hidden;
     }
 
-    /* CÁNH TRÁI & PHẢI: CÙNG CHIỀU CAO VÀ 4 ĐƯỜNG LƯỚI VỚI #criteriaList ĐỂ CĂN THẲNG TUYỆT ĐỐI HÀNG 2 -> HÀNG 4 */
+    /* CÁNH TRÁI & PHẢI: CÙNG 4 HÀNG LƯỚI VỚI #criteriaList; MÉP TRÊN -0.3 = HÀNG 2, TÂM -0.1 = MÉP DƯỚI HÀNG 4 */
     .wing-col {
       min-width: 0;
       min-height: 0;
       height: 100%;
+      position: relative;
+      z-index: 5;
+      overflow: visible;
     }
     .wing-col.wing-left { grid-column: 1; grid-row: 1; }
     .wing-col.wing-right { grid-column: 3; grid-row: 1; }
@@ -186,35 +216,33 @@
       gap: var(--crit-gap);
     }
     .wing-col.align-rows-4 .wing-pills-stack {
-      grid-row: 2 / 5; /* Mép trên nút -0.3 = mép trên Tiêu chí 2; Mép dưới nút -0.1 = mép dưới Tiêu chí 4 */
-      display: flex;
-      flex-direction: column;
-      gap: var(--pill-gap);
+      grid-row: 2 / 5; /* top:0 = mép trên Tiêu chí 2; top:100% = mép dưới Tiêu chí 4 */
+      position: relative;
       height: 100%;
+      width: 100%;
       min-height: 0;
       min-width: 0;
+      overflow: visible;
     }
-    .wing-col.wing-left .wing-pills-stack { align-items: flex-start; }
-    .wing-col.wing-right .wing-pills-stack { align-items: flex-end; }
 
-    /* Chế độ Quyền Sáng tạo (10 tiêu chí cuộn): căn giữa 2 nút bấm thoải mái */
+    /* Chế độ Quyền Sáng tạo (10 tiêu chí cuộn): căn giữa 2 nút bấm có khoảng trống rõ ràng */
     .wing-col.is-freestyle {
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
     .wing-col.is-freestyle .wing-pills-stack {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      height: 76%;
+      justify-content: space-between;
+      gap: 20px;
+      height: 82%;
+      width: 100%;
       min-height: 0;
     }
-
-    /* Chế độ 1 bên (Đôi / Đồng đội): 1 nút -0.3 bên trái, 1 nút -0.1 bên phải căn đẹp trong dải hàng 2 -> 4 */
-    .wing-col.is-single .wing-pills-stack.single-stack {
-      justify-content: flex-end;
-    }
+    .wing-col.is-freestyle.wing-left .wing-pills-stack { align-items: flex-start; }
+    .wing-col.is-freestyle.wing-right .wing-pills-stack { align-items: flex-end; }
 
     .pill-unit {
       position: relative;
@@ -235,24 +263,62 @@
       border-right: none !important;
     }
 
-    /* Khoảng trống giữa 2 nút -0.3 và -0.1 chia cho cả 2 nút để phủ kín từ Tiêu chí 2 đến đáy Tiêu chí 4 */
-    .pill-unit.dual-pill.pill-03 {
+    /* CHẾ ĐỘ 2 VĐV (QUYỀN TIÊU CHUẨN 4 HÀNG):
+       - Mép trên -0.3 = mép trên Tiêu chí 2 (top: 0)
+       - Chính giữa -0.1 = mép dưới Tiêu chí 4 (top: 100%, translateY(-50%))
+       => Tạo khoảng trống tự nhiên ~25% giữa -0.3 và -0.1 */
+    .wing-col.align-rows-4 .pill-unit.dual-pill.pill-03 {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 54%;
+    }
+    .wing-col.align-rows-4 .pill-unit.dual-pill.pill-01 {
+      position: absolute;
+      top: 100%;
+      transform: translateY(-50%);
+      width: 92%;
+      height: 42%;
+    }
+    .wing-col.align-rows-4.wing-left .pill-unit.dual-pill { left: 0; }
+    .wing-col.align-rows-4.wing-right .pill-unit.dual-pill { right: 0; }
+
+    /* CHẾ ĐỘ QUYỀN SÁNG TẠO (10 TIÊU CHÍ) */
+    .wing-col.is-freestyle .pill-unit.dual-pill.pill-03 {
       width: 100%;
       flex: 1.2;
     }
-    .pill-unit.dual-pill.pill-01 {
+    .wing-col.is-freestyle .pill-unit.dual-pill.pill-01 {
       width: 92%;
       flex: 0.9;
     }
 
-    /* Chế độ 1 bên (Đôi / Đồng đội) */
-    .pill-unit.single-pill.pill-03 {
+    /* CHẾ ĐỘ 1 BÊN (ĐÔI / ĐỒNG ĐỘI) */
+    .wing-col.align-rows-4 .pill-unit.single-pill.pill-03 {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
       width: 100%;
-      height: 68%;
+      height: 64%;
     }
-    .pill-unit.single-pill.pill-01 {
+    .wing-col.align-rows-4 .pill-unit.single-pill.pill-01 {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
       width: 92%;
-      height: 54%;
+      height: 52%;
+    }
+    .wing-col.is-freestyle .pill-unit.single-pill.pill-03 {
+      width: 100%;
+      height: 62%;
+      margin: auto 0;
+    }
+    .wing-col.is-freestyle .pill-unit.single-pill.pill-01 {
+      width: 92%;
+      height: 50%;
+      margin: auto 0;
     }
 
     /* Mảng màu nền đậm phần đầu bo tròn phía trong (chứa vòng tròn đếm số 0) */
@@ -275,15 +341,15 @@
       touch-action: manipulation;
     }
 
-    /* Mảng màu sáng nổi bật bên ngoài (giống ảnh mẫu 2 tông xanh/đỏ rõ rệt) */
+    /* Mảng màu sáng nổi bật bên ngoài (62% chiều rộng -> còn 38% cho phần đầu bo tròn chứa nút hoàn tác) */
     .pill-color-band {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 65%;
+      width: 62%;
       display: flex;
       align-items: center;
-      padding: 6px 8px;
+      padding: 0 3cqw;
       pointer-events: none;
       transition: filter 0.08s ease;
     }
@@ -320,13 +386,11 @@
       clip-path: inset(50%);
     }
 
-    /* Vòng tròn viền sáng -0.3 / -0.1 nằm gọn trong mảng màu sáng (hiển thị trực quan, chạm đâu trong pill cũng trừ) */
+    /* Vòng tròn viền sáng -0.3 / -0.1 luôn tròn đều và không bao giờ tràn kể cả khi phóng to */
     .btn-circle-main {
       position: relative;
-      height: 100%;
-      max-width: calc(100% - 6px);
-      aspect-ratio: 1 / 1;
-      width: auto;
+      width: min(84cqh, 50cqw);
+      height: min(84cqh, 50cqw);
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       color: #ffffff; font-weight: 900;
@@ -360,44 +424,55 @@
     .main-num {
       line-height: 1; text-shadow: 0 2px 5px rgba(0,0,0,0.48); white-space: nowrap;
       pointer-events: none;
-      font-size: clamp(22px, min(7.6vh, 4.6vw), 58px);
-      font-size: clamp(18px, 38cqh, 72px);
+      font-size: clamp(13px, min(36cqh, 18.5cqw), 62px);
     }
 
-    /* Vòng tròn nhỏ đếm số lần bấm trừ (0, 1, 2...) nằm nổi phía trên ở đầu bo tròn — CHỈ bấm chính xác vào đây mới hoàn tác */
+    /* Vòng tròn nhỏ đếm số lần bấm trừ (hoàn tác): giới hạn chặt cả cqh & cqw + căn giữa mảng đậm 38% => KHÔNG BAO GIỜ TRÀN KHI PHÓNG TO */
     .btn-circle-count {
       position: absolute;
       top: 50%;
-      transform: translateY(-50%);
       z-index: 4;
-      height: 66%;
-      aspect-ratio: 1 / 1;
-      width: auto;
+      width: min(62cqh, 28cqw);
+      height: min(62cqh, 28cqw);
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.34);
-      background: rgba(2, 8, 26, 0.56);
+      border: 2px solid rgba(255, 255, 255, 0.36);
+      background: rgba(2, 8, 26, 0.58);
       color: #cbd5e1;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
-      font-size: clamp(18px, min(6vh, 3.6vw), 44px);
-      font-size: clamp(16px, 38cqh, 54px);
+      font-size: clamp(11px, min(35cqh, 16cqw), 46px);
+      line-height: 1;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
       cursor: pointer; touch-action: manipulation; flex-shrink: 0;
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
       transition: transform 0.08s ease, background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
     }
-    .wing-left .btn-circle-count { right: 10px; }
-    .wing-right .btn-circle-count { left: 10px; }
+    .wing-left .btn-circle-count {
+      right: 19%;
+      transform: translate(50%, -50%);
+    }
+    .wing-right .btn-circle-count {
+      left: 19%;
+      transform: translate(-50%, -50%);
+    }
 
     .btn-circle-count.has-count {
       color: #ffea00;
-      border-color: rgba(255, 234, 0, 0.82);
-      background: rgba(8, 16, 40, 0.85);
+      border-color: rgba(255, 234, 0, 0.85);
+      background: rgba(8, 16, 40, 0.88);
     }
-    .btn-circle-count:active,
-    .btn-circle-count.is-pressed {
-      transform: translateY(-50%) scale(0.88);
+    .wing-left .btn-circle-count:active,
+    .wing-left .btn-circle-count.is-pressed {
+      transform: translate(50%, -50%) scale(0.88);
+      background: rgba(255, 234, 0, 0.32);
+      color: #ffea00;
+      border-color: #ffea00;
+    }
+    .wing-right .btn-circle-count:active,
+    .wing-right .btn-circle-count.is-pressed {
+      transform: translate(-50%, -50%) scale(0.88);
       background: rgba(255, 234, 0, 0.32);
       color: #ffea00;
       border-color: #ffea00;
@@ -539,6 +614,9 @@
     .send-row {
       grid-column: 1 / -1;
       grid-row: 2;
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
       --send-w: min(92vw, clamp(248px, 34.5vw, 340px));
       --send-h: clamp(50px, 13.8vh, 86px);
       --sub-h: clamp(26px, 5.8vh, 36px);
@@ -549,6 +627,9 @@
       gap: 6px;
       flex-shrink: 0;
       margin-bottom: calc(var(--sub-h) * 0.72);
+    }
+    .send-row > * {
+      pointer-events: auto;
     }
     .btn-send-pill {
       position: relative;
@@ -631,9 +712,14 @@
       .criteria-list { grid-column: 1 / -1; grid-row: 1; padding: 0 8px; }
       .wing-col.wing-left { grid-column: 1; grid-row: 2; display: flex; }
       .wing-col.wing-right { grid-column: 2; grid-row: 2; display: flex; }
-      .wing-col.align-rows-4 .wing-pills-stack { grid-row: auto; height: auto; }
-      .pill-unit.dual-pill.pill-03, .pill-unit.single-pill.pill-03 { height: 82px; width: 96%; flex: none; }
-      .pill-unit.dual-pill.pill-01, .pill-unit.single-pill.pill-01 { height: 64px; width: 88%; flex: none; }
+      .wing-col.align-rows-4 { display: flex; flex-direction: column; }
+      .wing-col.align-rows-4 .wing-pills-stack { grid-row: auto; height: auto; display: flex; flex-direction: column; gap: 10px; }
+      .wing-col.align-rows-4.wing-left .wing-pills-stack { align-items: flex-start; }
+      .wing-col.align-rows-4.wing-right .wing-pills-stack { align-items: flex-end; }
+      .wing-col.align-rows-4 .pill-unit.dual-pill,
+      .wing-col.align-rows-4 .pill-unit.single-pill { position: relative; top: auto; left: auto; right: auto; transform: none; }
+      .wing-col.align-rows-4 .pill-unit.dual-pill.pill-03, .wing-col.align-rows-4 .pill-unit.single-pill.pill-03 { height: 82px; width: 96%; flex: none; }
+      .wing-col.align-rows-4 .pill-unit.dual-pill.pill-01, .wing-col.align-rows-4 .pill-unit.single-pill.pill-01 { height: 64px; width: 88%; flex: none; }
       .send-row { grid-column: 1 / -1; grid-row: 3; --send-w: min(92%, 320px); --send-h: 56px; --sub-h: 32px; margin-bottom: 6px; }
     }
 
@@ -1390,24 +1476,43 @@
       const leftInfo = document.getElementById('tbLeftInfo');
       const rightInfo = document.getElementById('tbRightInfo');
 
+      rightInfo.classList.toggle('is-single-scores', !dual);
+
       if (dual) {
         const bSum = calcSideSummary('blue');
         const rSum = calcSideSummary('red');
         const leftData = isSwappedSides
-          ? { sum: rSum, subCol: '#fb7185', nameCol: '#fda4af', name: boardState.redName || 'HONG' }
-          : { sum: bSum, subCol: '#60a5fa', nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG' };
+          ? { sum: rSum, nameCol: '#fda4af', name: boardState.redName || 'HONG', unit: boardState.redUnit || '' }
+          : { sum: bSum, nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG', unit: boardState.blueUnit || '' };
         const rightData = isSwappedSides
-          ? { sum: bSum, subCol: '#60a5fa', nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG' }
-          : { sum: rSum, subCol: '#fb7185', nameCol: '#fda4af', name: boardState.redName || 'HONG' };
+          ? { sum: bSum, nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG', unit: boardState.blueUnit || '' }
+          : { sum: rSum, nameCol: '#fda4af', name: boardState.redName || 'HONG', unit: boardState.redUnit || '' };
 
+        // Bên trái: Tên VĐV (trên) / Đơn vị (dưới) — Điểm 4 (cam) | Điểm 6 (vàng nhạt) — Điểm tổng (vàng đậm)
         leftInfo.innerHTML = `
-          <span class="tb-score-preview-big" style="color:#ffea00;">${leftData.sum.total.toFixed(1)}</span>
-          <span class="tb-score-preview-sub" style="color:${leftData.subCol};">${leftData.sum.accuracy.toFixed(1)} | ${leftData.sum.presentation.toFixed(1)}</span>
-          <span class="tb-unit-name" style="color:${leftData.nameCol};">${escapeHtml(leftData.name)}</span>`;
+          <div class="tb-ath-block align-left">
+            <span class="tb-ath-name" style="color:${leftData.nameCol};">${escapeHtml(leftData.name)}</span>
+            ${leftData.unit ? `<span class="tb-ath-unit">${escapeHtml(leftData.unit)}</span>` : ''}
+          </div>
+          <div class="tb-scores-inline">
+            <span class="tb-score-acc">${leftData.sum.accuracy.toFixed(1)}</span>
+            <span class="tb-score-sep">|</span>
+            <span class="tb-score-pres">${leftData.sum.presentation.toFixed(1)}</span>
+            <span class="tb-score-preview-big">${leftData.sum.total.toFixed(1)}</span>
+          </div>`;
+
+        // Bên phải (ngược lại): Điểm tổng (vàng đậm) — Điểm 6 (vàng nhạt) | Điểm 4 (cam) — Tên VĐV (trên) / Đơn vị (dưới)
         rightInfo.innerHTML = `
-          <span class="tb-unit-name" style="color:${rightData.nameCol};">${escapeHtml(rightData.name)}</span>
-          <span class="tb-score-preview-sub" style="color:${rightData.subCol};">${rightData.sum.accuracy.toFixed(1)} | ${rightData.sum.presentation.toFixed(1)}</span>
-          <span class="tb-score-preview-big" style="color:#ffea00;">${rightData.sum.total.toFixed(1)}</span>`;
+          <div class="tb-scores-inline">
+            <span class="tb-score-preview-big">${rightData.sum.total.toFixed(1)}</span>
+            <span class="tb-score-pres">${rightData.sum.presentation.toFixed(1)}</span>
+            <span class="tb-score-sep">|</span>
+            <span class="tb-score-acc">${rightData.sum.accuracy.toFixed(1)}</span>
+          </div>
+          <div class="tb-ath-block align-right">
+            <span class="tb-ath-name" style="color:${rightData.nameCol};">${escapeHtml(rightData.name)}</span>
+            ${rightData.unit ? `<span class="tb-ath-unit">${escapeHtml(rightData.unit)}</span>` : ''}
+          </div>`;
 
         // Cập nhật số lần đếm trừ cho từng bên
         const bCnt = getSelectedCountObj('blue');
@@ -1434,14 +1539,20 @@
         });
       } else {
         const sSum = calcSideSummary('single');
-        const unitDisplay = boardState.athleteUnit
-          ? `${boardState.athleteUnit} — ${boardState.athleteName || ''}`
-          : (boardState.athleteName || 'VĐV / ĐƠN VỊ');
-        leftInfo.innerHTML = `<span class="tb-unit-name">${escapeHtml(unitDisplay)}</span>`;
+        const athName = boardState.athleteName || 'VĐV / ĐƠN VỊ';
+        const athUnit = boardState.athleteUnit || '';
+        leftInfo.innerHTML = `
+          <div class="tb-ath-block align-left">
+            <span class="tb-ath-name">${escapeHtml(athName)}</span>
+            ${athUnit ? `<span class="tb-ath-unit">${escapeHtml(athUnit)}</span>` : ''}
+          </div>`;
         rightInfo.innerHTML = `
-          <span class="tb-score-preview-big">${sSum.total.toFixed(1)}</span>
-          <span class="tb-score-preview-sub" style="color:#fb7185;">${sSum.accuracy.toFixed(1)}</span>
-          <span class="tb-score-preview-sub">${sSum.presentation.toFixed(1)}</span>`;
+          <div class="tb-scores-inline">
+            <span class="tb-score-preview-big">${sSum.total.toFixed(1)}</span>
+            <span class="tb-score-pres">${sSum.presentation.toFixed(1)}</span>
+            <span class="tb-score-sep">|</span>
+            <span class="tb-score-acc">${sSum.accuracy.toFixed(1)}</span>
+          </div>`;
 
         const sCnt = getSelectedCountObj('single');
         setCountBadge('cnt-s03', sCnt.c03);
