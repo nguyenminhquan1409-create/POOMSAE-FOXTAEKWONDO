@@ -217,30 +217,28 @@
     }
 
     .pill-unit {
-      display: flex; align-items: center; justify-content: space-between;
       position: relative;
+      overflow: hidden;
       container-type: size;
       min-height: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     /* Cánh trái nối sát mép trái điện thoại */
     .wing-left .pill-unit {
       border-radius: 0 999px 999px 0;
       border-left: none !important;
-      padding: 6px 12px 6px 10px;
     }
     /* Cánh phải nối sát mép phải điện thoại */
     .wing-right .pill-unit {
       border-radius: 999px 0 0 999px;
       border-right: none !important;
-      padding: 6px 10px 6px 12px;
     }
 
     /* Khoảng trống giữa 2 nút -0.3 và -0.1 chia cho cả 2 nút để phủ kín từ Tiêu chí 2 đến đáy Tiêu chí 4 */
     .pill-unit.dual-pill.pill-03 {
       width: 100%;
-      flex: 1.2; /* Giữ tỉ lệ -0.3 lớn hơn -0.1 (4:3), lấp kín khoảng trống cùng gap tối thiểu 5px */
+      flex: 1.2;
     }
     .pill-unit.dual-pill.pill-01 {
       width: 92%;
@@ -257,19 +255,55 @@
       height: 54%;
     }
 
+    /* Mảng màu nền đậm phần đầu bo tròn phía trong (chứa vòng tròn đếm số 0) */
     .pill-blue {
-      background: linear-gradient(90deg, #0070e0 0%, #0b3486 65%, #061844 100%);
-      border: 2px solid #38a0ff;
-    }
-    .pill-blue.right-wing {
-      background: linear-gradient(270deg, #0070e0 0%, #0b3486 65%, #061844 100%);
+      background: linear-gradient(180deg, #0930b5 0%, #051e82 100%);
+      border: 2px solid rgba(56, 189, 248, 0.55);
     }
     .pill-red {
-      background: linear-gradient(270deg, #e01e4c 0%, #860d2b 65%, #3d0614 100%);
-      border: 2px solid #ff5782;
+      background: linear-gradient(180deg, #961031 0%, #63081e 100%);
+      border: 2px solid rgba(253, 164, 175, 0.55);
     }
-    .pill-red.left-wing {
-      background: linear-gradient(90deg, #e01e4c 0%, #860d2b 65%, #3d0614 100%);
+
+    /* Vùng bấm TRỪ ĐIỂM phủ TOÀN BỘ khu vực nút (trừ đúng vòng tròn đếm số nằm nổi lên trên) */
+    .pill-deduct-zone {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Mảng màu sáng nổi bật bên ngoài (giống ảnh mẫu 2 tông xanh/đỏ rõ rệt) */
+    .pill-color-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 65%;
+      display: flex;
+      align-items: center;
+      padding: 6px 8px;
+      pointer-events: none;
+      transition: filter 0.08s ease;
+    }
+    .wing-left .pill-color-band {
+      left: 0;
+      justify-content: flex-end;
+      border-radius: 0 999px 999px 0;
+      box-shadow: 5px 0 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .wing-right .pill-color-band {
+      right: 0;
+      justify-content: flex-start;
+      border-radius: 999px 0 0 999px;
+      box-shadow: -5px 0 16px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .pill-blue .pill-color-band {
+      background: linear-gradient(135deg, #1aa3f0 0%, #0d7ed4 60%, #0868b8 100%);
+    }
+    .pill-red .pill-color-band {
+      background: linear-gradient(135deg, #ff476f 0%, #e11d48 60%, #c8143b 100%);
     }
 
     /* Công tắc ẩn chuẩn WebKit để iPhone (iOS 17.4+ / 18+ / 26+) phát rung Taptic thật khi chạm */
@@ -286,72 +320,87 @@
       clip-path: inset(50%);
     }
 
-    /* Nút tròn lớn trừ điểm (-0.3 / -0.1): tự phóng to theo đúng chiều cao mới của pill */
+    /* Vòng tròn viền sáng -0.3 / -0.1 nằm gọn trong mảng màu sáng (hiển thị trực quan, chạm đâu trong pill cũng trừ) */
     .btn-circle-main {
       position: relative;
       height: 100%;
+      max-width: calc(100% - 6px);
       aspect-ratio: 1 / 1;
       width: auto;
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      color: #ffffff; font-weight: 900; cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+      color: #ffffff; font-weight: 900;
+      pointer-events: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 2px 5px rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-circle-main:active,
-    .btn-circle-main.is-pressed {
-      transform: scale(0.92);
-      filter: brightness(1.25);
-      box-shadow: 0 0 0 3px #ffea00 inset, 0 0 18px rgba(255, 234, 0, 0.65);
     }
     .btn-circle-main.main-blue {
-      background: radial-gradient(circle at 35% 30%, #38b6ff 0%, #0b74d1 65%, #074c94 100%);
-      border: 2px solid #7dd3fc;
+      background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.32) 0%, rgba(14, 165, 233, 0.14) 70%, rgba(2, 132, 199, 0.22) 100%);
+      border: 2.5px solid rgba(186, 230, 253, 0.82);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.25);
     }
     .btn-circle-main.main-red {
-      background: radial-gradient(circle at 35% 30%, #ff5c8a 0%, #d91c48 65%, #8a0c2a 100%);
-      border: 2px solid #fda4af;
+      background: radial-gradient(circle at 35% 30%, rgba(254, 205, 211, 0.3) 0%, rgba(244, 63, 94, 0.14) 70%, rgba(190, 18, 60, 0.22) 100%);
+      border: 2.5px solid rgba(254, 205, 211, 0.82);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.25);
     }
+
+    /* Phản hồi thị giác khi chạm bất kỳ vị trí nào trên vùng trừ điểm */
+    .pill-deduct-zone:active .pill-color-band,
+    .pill-deduct-zone.is-pressed .pill-color-band {
+      filter: brightness(1.22);
+    }
+    .pill-deduct-zone:active .btn-circle-main,
+    .pill-deduct-zone.is-pressed .btn-circle-main {
+      transform: scale(0.93);
+      border-color: #ffea00;
+      box-shadow: 0 0 0 3px #ffea00 inset, 0 0 18px rgba(255, 234, 0, 0.72);
+    }
+
     .main-num {
       line-height: 1; text-shadow: 0 2px 5px rgba(0,0,0,0.48); white-space: nowrap;
       pointer-events: none;
-      /* Fallback vh + tự phóng to chính xác theo chiều cao thực tế của nút (cqh) */
       font-size: clamp(22px, min(7.6vh, 4.6vw), 58px);
       font-size: clamp(18px, 38cqh, 72px);
     }
 
-    /* Vòng tròn nhỏ đếm số lần bấm trừ (0, 1, 2...) — tự phóng to theo nút */
+    /* Vòng tròn nhỏ đếm số lần bấm trừ (0, 1, 2...) nằm nổi phía trên ở đầu bo tròn — CHỈ bấm chính xác vào đây mới hoàn tác */
     .btn-circle-count {
-      position: relative;
-      height: 70%;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      height: 66%;
       aspect-ratio: 1 / 1;
       width: auto;
       border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.28);
-      background: rgba(2, 8, 22, 0.64);
+      border: 2px solid rgba(255, 255, 255, 0.34);
+      background: rgba(2, 8, 26, 0.56);
       color: #cbd5e1;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
       font-size: clamp(18px, min(6vh, 3.6vw), 44px);
-      font-size: clamp(16px, 40cqh, 58px);
+      font-size: clamp(16px, 38cqh, 54px);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; touch-action: manipulation; flex-shrink: 0;
-      transition: transform 0.08s ease, background 0.1s ease, color 0.1s ease;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
     }
+    .wing-left .btn-circle-count { right: 10px; }
+    .wing-right .btn-circle-count { left: 10px; }
+
     .btn-circle-count.has-count {
       color: #ffea00;
-      border-color: rgba(255, 234, 0, 0.72);
-      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(255, 234, 0, 0.82);
+      background: rgba(8, 16, 40, 0.85);
     }
     .btn-circle-count:active,
     .btn-circle-count.is-pressed {
-      transform: scale(0.9);
-      background: rgba(255, 234, 0, 0.28);
+      transform: translateY(-50%) scale(0.88);
+      background: rgba(255, 234, 0, 0.32);
       color: #ffea00;
+      border-color: #ffea00;
     }
 
     /* ================= KHUNG TIÊU CHÍ GIỮA (CÒN ~80% CHIỀU RỘNG = 42.4%) ================= */
@@ -760,24 +809,25 @@
     let localTimerHandle = null;
     let localLastPerf = 0;
 
+    // Thuật ngữ tiếng Anh chuẩn Luật Chấm Quyền World Taekwondo (Recognized & Freestyle Poomsae)
     const REC_CRITERIA = [
-      { key: 'accuracy', label: 'Chính xác', max: 4.0, min: 0.0, group: 'acc' },
-      { key: 'speedPower', label: 'Tốc độ & Sức mạnh', max: 2.0, min: 0.5, group: 'pres' },
-      { key: 'rhythmTempo', label: 'Nhịp điệu & Thăng bằng', max: 2.0, min: 0.5, group: 'pres' },
-      { key: 'expression', label: 'Biểu cảm khí thế', max: 2.0, min: 0.5, group: 'pres' }
+      { key: 'accuracy', label: 'Accuracy', max: 4.0, min: 0.0, group: 'acc' },
+      { key: 'speedPower', label: 'Speed & Power', max: 2.0, min: 0.5, group: 'pres' },
+      { key: 'rhythmTempo', label: 'Rhythm & Tempo', max: 2.0, min: 0.5, group: 'pres' },
+      { key: 'expression', label: 'Expression of Energy', max: 2.0, min: 0.5, group: 'pres' }
     ];
 
     const FREE_CRITERIA = [
-      { key: 'tech1', label: 'KT1. Đá bay cao', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'tech2', label: 'KT2. Đá liên hoàn trên không', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'tech3', label: 'KT3. Đá xoay ≥360°', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'tech4', label: 'KT4. Tổ hợp đá liên hoàn', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'tech5', label: 'KT5. Đá nhào lộn', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'techBasic', label: 'KT6. Cơ bản & thực dụng', max: 1.0, min: 0.0, group: 'acc' },
-      { key: 'pres1', label: 'TD1. Sáng tạo', max: 1.0, min: 0.0, group: 'pres' },
-      { key: 'pres2', label: 'TD2. Hài hòa', max: 1.0, min: 0.0, group: 'pres' },
-      { key: 'pres3', label: 'TD3. Biểu cảm khí thế', max: 1.0, min: 0.0, group: 'pres' },
-      { key: 'pres4', label: 'TD4. Âm nhạc & Biên đạo', max: 1.0, min: 0.0, group: 'pres' }
+      { key: 'tech1', label: '1. Jumping Side Kick', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'tech2', label: '2. Multiple Kicks in a Jump', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'tech3', label: '3. Jumping Turning Kick', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'tech4', label: '4. Consecutive Kicks', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'tech5', label: '5. Acrobatic Kicking', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'techBasic', label: '6. Basic Movements', max: 1.0, min: 0.0, group: 'acc' },
+      { key: 'pres1', label: 'P1. Creativity', max: 1.0, min: 0.0, group: 'pres' },
+      { key: 'pres2', label: 'P2. Harmony', max: 1.0, min: 0.0, group: 'pres' },
+      { key: 'pres3', label: 'P3. Expression of Energy', max: 1.0, min: 0.0, group: 'pres' },
+      { key: 'pres4', label: 'P4. Music & Choreography', max: 1.0, min: 0.0, group: 'pres' }
     ];
 
     function getActiveCriteria() {
@@ -1191,87 +1241,54 @@
       leftWing.className = 'wing-col wing-left ' + (isFree ? 'is-freestyle' : 'align-rows-4') + (dual ? '' : ' is-single');
       rightWing.className = 'wing-col wing-right ' + (isFree ? 'is-freestyle' : 'align-rows-4') + (dual ? '' : ' is-single');
 
+      const makePillHTML = (sizeCls, colorCls, mainCls, side, step, idPrefix, isSingle) => {
+        const stepKey = step >= 0.25 ? '03' : '01';
+        const stepTxt = step >= 0.25 ? '-0.3' : '-0.1';
+        const modeCls = isSingle ? 'single-pill' : 'dual-pill';
+        return `
+          <div class="pill-unit ${modeCls} ${sizeCls} ${colorCls}">
+            <label for="sw-${idPrefix}${stepKey}" class="pill-deduct-zone" data-action="deduct" data-side="${side}" data-step="${step}">
+              <input type="checkbox" id="sw-${idPrefix}${stepKey}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+              <span class="pill-color-band">
+                <span class="btn-circle-main ${mainCls}">
+                  <span class="main-num">${stepTxt}</span>
+                </span>
+              </span>
+            </label>
+            <label for="sw-u${idPrefix}${stepKey}" id="cnt-${idPrefix}${stepKey}" class="btn-circle-count" data-action="undo" data-side="${side}" data-step="${step}" title="Số lần bấm ${stepTxt} (Bấm chính xác vào vòng tròn số để hoàn tác)">
+              <input type="checkbox" id="sw-u${idPrefix}${stepKey}" class="ios-sw" switch tabindex="-1" aria-hidden="true">
+              <span class="cnt-num">0</span>
+            </label>
+          </div>`;
+      };
+
       if (dual) {
         const leftSide = isSwappedSides ? 'red' : 'blue';
         const rightSide = isSwappedSides ? 'blue' : 'red';
         const lPrefix = leftSide === 'blue' ? 'b' : 'r';
         const rPrefix = rightSide === 'blue' ? 'b' : 'r';
-        const lPillCls = leftSide === 'blue' ? 'pill-blue' : 'pill-red left-wing';
-        const rPillCls = rightSide === 'blue' ? 'pill-blue right-wing' : 'pill-red';
+        const lPillCls = leftSide === 'blue' ? 'pill-blue' : 'pill-red';
+        const rPillCls = rightSide === 'blue' ? 'pill-blue' : 'pill-red';
         const lMainCls = leftSide === 'blue' ? 'main-blue' : 'main-red';
         const rMainCls = rightSide === 'blue' ? 'main-blue' : 'main-red';
 
-        leftWing.innerHTML = `<div class="wing-pills-stack">
-          <div class="pill-unit dual-pill pill-03 ${lPillCls}">
-            <label for="sw-${lPrefix}03" class="btn-circle-main ${lMainCls}" data-action="deduct" data-side="${leftSide}" data-step="0.3">
-              <input type="checkbox" id="sw-${lPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.3</span>
-            </label>
-            <label for="sw-u${lPrefix}03" id="cnt-${lPrefix}03" class="btn-circle-count" data-action="undo" data-side="${leftSide}" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-u${lPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-          </div>
-          <div class="pill-unit dual-pill pill-01 ${lPillCls}">
-            <label for="sw-${lPrefix}01" class="btn-circle-main ${lMainCls}" data-action="deduct" data-side="${leftSide}" data-step="0.1">
-              <input type="checkbox" id="sw-${lPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.1</span>
-            </label>
-            <label for="sw-u${lPrefix}01" id="cnt-${lPrefix}01" class="btn-circle-count" data-action="undo" data-side="${leftSide}" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-u${lPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-          </div>
-        </div>`;
+        leftWing.innerHTML = `<div class="wing-pills-stack">` +
+          makePillHTML('pill-03', lPillCls, lMainCls, leftSide, 0.3, lPrefix, false) +
+          makePillHTML('pill-01', lPillCls, lMainCls, leftSide, 0.1, lPrefix, false) +
+          `</div>`;
 
-        rightWing.innerHTML = `<div class="wing-pills-stack">
-          <div class="pill-unit dual-pill pill-03 ${rPillCls}">
-            <label for="sw-u${rPrefix}03" id="cnt-${rPrefix}03" class="btn-circle-count" data-action="undo" data-side="${rightSide}" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-u${rPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-            <label for="sw-${rPrefix}03" class="btn-circle-main ${rMainCls}" data-action="deduct" data-side="${rightSide}" data-step="0.3">
-              <input type="checkbox" id="sw-${rPrefix}03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.3</span>
-            </label>
-          </div>
-          <div class="pill-unit dual-pill pill-01 ${rPillCls}">
-            <label for="sw-u${rPrefix}01" id="cnt-${rPrefix}01" class="btn-circle-count" data-action="undo" data-side="${rightSide}" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-u${rPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-            <label for="sw-${rPrefix}01" class="btn-circle-main ${rMainCls}" data-action="deduct" data-side="${rightSide}" data-step="0.1">
-              <input type="checkbox" id="sw-${rPrefix}01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.1</span>
-            </label>
-          </div>
-        </div>`;
+        rightWing.innerHTML = `<div class="wing-pills-stack">` +
+          makePillHTML('pill-03', rPillCls, rMainCls, rightSide, 0.3, rPrefix, false) +
+          makePillHTML('pill-01', rPillCls, rMainCls, rightSide, 0.1, rPrefix, false) +
+          `</div>`;
       } else {
-        leftWing.innerHTML = `<div class="wing-pills-stack single-stack">
-          <div class="pill-unit single-pill pill-03 pill-blue">
-            <label for="sw-s03" class="btn-circle-main main-blue" data-action="deduct" data-side="single" data-step="0.3">
-              <input type="checkbox" id="sw-s03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.3</span>
-            </label>
-            <label for="sw-us03" id="cnt-s03" class="btn-circle-count" data-action="undo" data-side="single" data-step="0.3" title="Số lần bấm -0.3 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-us03" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-          </div>
-        </div>`;
+        leftWing.innerHTML = `<div class="wing-pills-stack single-stack">` +
+          makePillHTML('pill-03', 'pill-blue', 'main-blue', 'single', 0.3, 's', true) +
+          `</div>`;
 
-        rightWing.innerHTML = `<div class="wing-pills-stack single-stack">
-          <div class="pill-unit single-pill pill-01 pill-blue right-wing">
-            <label for="sw-us01" id="cnt-s01" class="btn-circle-count" data-action="undo" data-side="single" data-step="0.1" title="Số lần bấm -0.1 (Bấm vào để hoàn tác)">
-              <input type="checkbox" id="sw-us01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="cnt-num">0</span>
-            </label>
-            <label for="sw-s01" class="btn-circle-main main-blue" data-action="deduct" data-side="single" data-step="0.1">
-              <input type="checkbox" id="sw-s01" class="ios-sw" switch tabindex="-1" aria-hidden="true">
-              <span class="main-num">-0.1</span>
-            </label>
-          </div>
-        </div>`;
+        rightWing.innerHTML = `<div class="wing-pills-stack single-stack">` +
+          makePillHTML('pill-01', 'pill-blue', 'main-blue', 'single', 0.1, 's', true) +
+          `</div>`;
       }
 
       // 2. Dựng cột tiêu chí giữa (mỗi dòng/ô gắn công tắc rung Taptic riêng)
@@ -1323,7 +1340,10 @@
         bindPressVisual(el);
         const side = el.dataset.side;
         const step = parseFloat(el.dataset.step);
-        el.addEventListener('pointerdown', () => pressUndoFromCount(side, step));
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          pressUndoFromCount(side, step);
+        });
       });
 
       stageEl.querySelectorAll('[data-sel-side]').forEach(el => {
