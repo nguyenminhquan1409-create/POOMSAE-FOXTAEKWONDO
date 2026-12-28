@@ -45,13 +45,29 @@
       opacity: 0.6; pointer-events: none;
     }
 
-    /* ================= KHUNG CHẤM ĐIỂM CHÍNH (CHUẨN NGANG 3 CỘT) ================= */
+    /* ================= KHUNG CHẤM ĐIỂM CHÍNH (CỐ ĐỊNH TỈ LỆ — TỰ SCALE ĐỒNG ĐỀU KHÔNG BAO GIỜ CHỒNG HAY MẤT CHỮ) ================= */
     #padScreen {
-      display: none; flex-direction: column; height: 100vh; height: 100dvh; width: 100%;
-      background: radial-gradient(circle at 50% 60%, #071326 0%, #020408 80%);
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 60%, #071326 0%, #020408 82%);
+    }
+    .pad-canvas {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 1020px;
+      height: 540px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 58%, #071428 0%, #020409 82%);
     }
 
-    /* HEADER 2 TẦNG: TRÊN LÀ META (LOGO - ĐỔI TRỌNG TÀI - NỘI DUNG - VÒNG ĐẤU), GIỮA LÀ ĐƯỜNG SÁNG XANH-ĐỎ, DƯỚI LÀ ĐIỂM & ĐỒNG HỒ */
+    /* HEADER 2 TẦNG: TRÊN LÀ META (LOGO | NỘI DUNG CHÍNH GIỮA MÀN HÌNH | VÒNG ĐẤU), NGĂN BỞI ĐƯỜNG SÁNG XANH-ĐỎ */
     .top-bar {
       position: relative;
       display: flex;
@@ -62,142 +78,170 @@
     .tb-meta-row {
       position: relative;
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 12px;
-      padding: 5px 14px 8px 14px;
+      gap: 14px;
+      height: 36px;
+      padding: 0 18px 3px 18px;
       background: #02050b;
     }
-    /* Đường kẻ ngang phát sáng xanh -> đỏ ngăn cách 2 tầng header giống ảnh mẫu */
+    /* Đường kẻ ngang phát sáng xanh -> đỏ ngăn cách 2 tầng header */
     .tb-meta-row::after {
       content: "";
       position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
       background: linear-gradient(90deg, #00b4ff 0%, #1d63ff 46%, #ff2e58 54%, #ff6b6b 100%);
-      box-shadow: 0 0 10px rgba(0, 180, 255, 0.6), 0 0 10px rgba(255, 46, 88, 0.48);
+      box-shadow: 0 0 10px rgba(0, 180, 255, 0.62), 0 0 10px rgba(255, 46, 88, 0.5);
     }
     .top-bar.is-dual.is-swapped .tb-meta-row::after {
       background: linear-gradient(90deg, #ff6b6b 0%, #ff2e58 46%, #1d63ff 54%, #00b4ff 100%);
-      box-shadow: 0 0 10px rgba(255, 46, 88, 0.6), 0 0 10px rgba(0, 180, 255, 0.48);
+      box-shadow: 0 0 10px rgba(255, 46, 88, 0.62), 0 0 10px rgba(0, 180, 255, 0.5);
     }
     .tb-meta-left {
-      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-self: start; gap: 8px;
     }
     .tb-brand-pill {
       background: linear-gradient(135deg, #facc15, #f97316); color: #000;
-      padding: 3px 9px; border-radius: 5px; font-weight: 900; letter-spacing: 0.4px;
-      font-size: clamp(10px, min(2vh, 1.35vw), 14px); white-space: nowrap;
-      line-height: 1.2;
+      padding: 3px 10px; border-radius: 5px; font-weight: 900; letter-spacing: 0.4px;
+      font-size: 13px; white-space: nowrap; line-height: 1.2;
     }
-    .tb-exit-btn {
-      background: #162238; color: #f8fafc; border: 1.5px solid #476294;
-      border-radius: 6px; padding: 3px 9px; font-size: clamp(10px, min(2vh, 1.3vw), 14px);
-      font-weight: 900; font-family: inherit; cursor: pointer; white-space: nowrap;
-      line-height: 1.2; transition: 0.12s;
-    }
-    .tb-exit-btn:active { transform: scale(0.94); border-color: #ffea00; color: #ffea00; }
-
+    /* Tên nội dung nằm chính xác ở giữa màn hình */
     .tb-cat {
-      font-size: clamp(12px, min(2.6vh, 1.7vw), 20px); color: #f8fafc; font-weight: 900;
-      line-height: 1.3; text-align: center; min-width: 0;
+      justify-self: center;
+      font-size: 18px; color: #f8fafc; font-weight: 900;
+      line-height: 1.25; text-align: center;
+      max-width: 620px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tb-round {
-      font-size: clamp(12px, min(2.6vh, 1.65vw), 20px); color: #ffea00; font-weight: 900;
-      line-height: 1.25; white-space: nowrap; text-align: right; flex-shrink: 0;
+      justify-self: end;
+      font-size: 17px; color: #ffea00; font-weight: 900;
+      line-height: 1.25; white-space: nowrap; text-align: right;
     }
 
-    /* Tầng dưới của header (ngay bên dưới đường kẻ xanh-đỏ) */
+    /* Tầng dưới header (lưới 5 cột khóa chính xác tâm 2 ô điểm tổng 10.0 vào 2 mép ngoài khung tiêu chí 440px):
+       Col 1 (1fr): Tên VĐV + Đơn vị & Điểm 4|6 | Col 2 (112px): Điểm tổng Trái | Col 3 (328px): Đồng hồ & Bài quyền | Col 4 (112px): Điểm tổng Phải | Col 5 (1fr): Tên VĐV + Điểm 6|4 & Đơn vị */
     .tb-score-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 112px 328px 112px minmax(0, 1fr);
       align-items: center;
-      gap: 10px;
-      padding: 6px 14px 5px 14px;
-      background: linear-gradient(180deg, rgba(2, 6, 15, 0.88) 0%, rgba(4, 10, 22, 0.35) 100%);
+      gap: 0;
+      height: 66px;
+      padding: 4px 0;
+      background: linear-gradient(180deg, rgba(2, 6, 15, 0.9) 0%, rgba(4, 10, 22, 0.35) 100%);
     }
-    .tb-side-line {
-      display: flex; align-items: center; gap: 10px; min-width: 0;
+    .tb-ath-col {
+      display: flex; align-items: center; min-width: 0; height: 100%;
     }
-    .tb-side-left { justify-content: space-between; text-align: left; }
-    .tb-side-right { justify-content: space-between; text-align: right; }
-    .tb-side-right.is-single-scores { justify-content: flex-end; }
+    .tb-ath-col-left { padding: 0 10px 0 18px; }
+    .tb-ath-col-right { padding: 0 18px 0 10px; }
+
+    .tb-total-col {
+      display: flex; align-items: center; justify-content: center;
+      height: 100%; min-width: 0;
+    }
 
     .tb-ath-block {
       display: flex; flex-direction: column; justify-content: center;
-      min-width: 0; flex: 1; gap: 1px;
+      width: 100%; min-width: 0; gap: 2px;
     }
     .tb-ath-block.align-left { align-items: flex-start; text-align: left; }
     .tb-ath-block.align-right { align-items: flex-end; text-align: right; }
 
+    /* Khu vực tên VĐV cố định chiều cao 28px — khi tên dài tự giảm cỡ chữ để hiện đủ, KHÔNG bao giờ giảm chiều cao vùng tên */
     .tb-ath-name {
-      font-size: clamp(13px, min(2.8vh, 1.8vw), 22px); font-weight: 900; color: #e2e8f0;
-      line-height: 1.25; padding-top: 1px; max-width: 100%;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      width: 100%;
+      height: 28px;
+      min-height: 28px;
+      max-height: 28px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
     }
-    .tb-ath-unit {
-      font-size: clamp(10px, min(2vh, 1.25vw), 15px); font-weight: 800; color: #cbd5e1;
-      line-height: 1.2; max-width: 100%;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      text-transform: uppercase; opacity: 0.9;
+    .tb-ath-block.align-left .tb-ath-name { justify-content: flex-start; }
+    .tb-ath-block.align-right .tb-ath-name { justify-content: flex-end; }
+
+    .tb-ath-name-txt {
+      display: inline-block;
+      font-size: 20px; font-weight: 900; color: #e2e8f0;
+      line-height: 1.15; white-space: nowrap;
     }
 
-    .tb-scores-inline {
-      display: flex; align-items: baseline; gap: 7px; flex-shrink: 0;
+    /* Hàng dưới tên VĐV: Đơn vị ở mép ngoài & Điểm 4|6 dịch sang phía trong (vị trí khung xanh lá) ngay cạnh Điểm tổng */
+    .tb-ath-subrow {
+      width: 100%;
+      height: 22px;
+      min-height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .tb-ath-unit {
+      font-size: 17px; font-weight: 900; color: #e2e8f0;
+      line-height: 1.15; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+    .tb-subscores {
+      display: inline-flex; align-items: baseline; gap: 5px; flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
-    .tb-score-preview-big {
-      font-size: clamp(22px, min(5.4vh, 3.3vw), 40px); font-weight: 900; color: #ffea00;
-      line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
-    }
+    .tb-ath-block.align-left .tb-subscores { margin-left: auto; }
+    .tb-ath-block.align-right .tb-subscores { margin-right: auto; }
+
     .tb-score-acc {
-      font-size: clamp(14px, min(3vh, 1.85vw), 23px); font-weight: 900; color: #ff9100;
-      line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
+      font-size: 17px; font-weight: 900; color: #ff9100;
+      line-height: 1.15; flex-shrink: 0;
     }
     .tb-score-pres {
-      font-size: clamp(14px, min(3vh, 1.85vw), 23px); font-weight: 900; color: #fff59d;
-      line-height: 1; font-variant-numeric: tabular-nums; flex-shrink: 0;
+      font-size: 17px; font-weight: 900; color: #fff59d;
+      line-height: 1.15; flex-shrink: 0;
     }
     .tb-score-sep {
-      font-size: clamp(12px, min(2.4vh, 1.5vw), 18px); font-weight: 700; color: #64748b;
-      line-height: 1; flex-shrink: 0;
+      font-size: 15px; font-weight: 700; color: #64748b;
+      line-height: 1.15; flex-shrink: 0;
+    }
+    /* Điểm tổng căn chính giữa mép ngoài khung tiêu chí, cao bằng tổng chiều cao vùng tên + đơn vị */
+    .tb-score-preview-big {
+      font-size: 46px; font-weight: 900; color: #ffea00;
+      line-height: 0.94; font-variant-numeric: tabular-nums; flex-shrink: 0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
     }
 
     .tb-center {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; min-width: 0;
+      text-align: center; min-width: 0; padding: 0 8px;
     }
     .tb-timer {
-      font-size: clamp(24px, min(5.8vh, 3.8vw), 44px); font-weight: 900; color: #ffffff;
-      line-height: 1.02; font-variant-numeric: tabular-nums; letter-spacing: 1px;
+      font-size: 32px; font-weight: 900; color: #ffffff;
+      line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: 1px;
     }
     .tb-timer.timer-red { color: #ff4d6d; }
     .tb-poomsae {
-      font-size: clamp(11px, min(2.3vh, 1.55vw), 18px); color: #7dd3fc; font-weight: 900;
-      line-height: 1.25;
-      text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw;
+      font-size: 13px; color: #7dd3fc; font-weight: 900;
+      line-height: 1.2; margin-top: 2px;
+      text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;
     }
     .tb-judge-tag {
-      font-size: clamp(12px, min(2.3vh, 1.55vw), 18px); color: #ff4d6d; font-weight: 900; margin-top: 1px;
-      line-height: 1.15;
+      font-size: 13px; color: #ff4d6d; font-weight: 900; line-height: 1.1; margin-top: 1px;
     }
 
-    /* ================= VÙNG CHẤM ĐIỂM LƯỚI 2 HÀNG × 3 CỘT ================= */
-    /* Giữa thu gọn còn ~80% (54% -> 42.4%); 2 cánh mở rộng bù vào khoảng trống */
+    /* ================= VÙNG CHẤM ĐIỂM LƯỚI 2 HÀNG × 3 CỘT (CỐ ĐỊNH PIXEL TRONG CANVAS 540px) ================= */
     .pad-stage {
-      --crit-gap: 7px;
-      --pill-gap: 5px;
+      --crit-gap: 8px;
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(126px, 1fr) 42.4% minmax(126px, 1fr);
+      grid-template-columns: minmax(250px, 1fr) 440px minmax(250px, 1fr);
       grid-template-rows: minmax(0, 1fr) auto;
       column-gap: 10px;
-      row-gap: 10px;
-      padding: 6px 0 6px 0;
+      row-gap: 14px;
+      padding: 10px 0 10px 0;
       min-height: 0;
       overflow: hidden;
     }
 
-    /* CÁNH TRÁI & PHẢI: CÙNG 4 HÀNG LƯỚI VỚI #criteriaList; MÉP TRÊN -0.3 = HÀNG 2, TÂM -0.1 = MÉP DƯỚI HÀNG 4 */
+    /* CÁNH TRÁI & PHẢI: TĂNG KÍCH THƯỚC -0.3 (+20%) & -0.1 (+20%) THEO 2 CHIỀU LÊN/XUỐNG; TÂM -0.1 = MÉP DƯỚI TIÊU CHÍ 4 */
     .wing-col {
       min-width: 0;
       min-height: 0;
@@ -209,14 +253,13 @@
     .wing-col.wing-left { grid-column: 1; grid-row: 1; }
     .wing-col.wing-right { grid-column: 3; grid-row: 1; }
 
-    /* Chế độ Quyền Tiêu chuẩn (4 tiêu chí): chia 4 track khớp từng pixel với cột tiêu chí giữa */
     .wing-col.align-rows-4 {
       display: grid;
       grid-template-rows: repeat(4, minmax(0, 1fr));
       gap: var(--crit-gap);
     }
     .wing-col.align-rows-4 .wing-pills-stack {
-      grid-row: 2 / 5; /* top:0 = mép trên Tiêu chí 2; top:100% = mép dưới Tiêu chí 4 */
+      grid-row: 2 / 5; /* 0% = mép trên Tiêu chí 2; 100% = mép dưới Tiêu chí 4 */
       position: relative;
       height: 100%;
       width: 100%;
@@ -225,7 +268,6 @@
       overflow: visible;
     }
 
-    /* Chế độ Quyền Sáng tạo (10 tiêu chí cuộn): căn giữa 2 nút bấm có khoảng trống rõ ràng */
     .wing-col.is-freestyle {
       display: flex;
       flex-direction: column;
@@ -235,9 +277,9 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-      height: 82%;
+      justify-content: center;
+      gap: 24px;
+      height: 100%;
       width: 100%;
       min-height: 0;
     }
@@ -264,61 +306,61 @@
     }
 
     /* CHẾ ĐỘ 2 VĐV (QUYỀN TIÊU CHUẨN 4 HÀNG):
-       - Mép trên -0.3 = mép trên Tiêu chí 2 (top: 0)
-       - Chính giữa -0.1 = mép dưới Tiêu chí 4 (top: 100%, translateY(-50%))
-       => Tạo khoảng trống tự nhiên ~25% giữa -0.3 và -0.1 */
+       - Nút -0.3 tăng +20% theo 2 chiều lên & xuống (54% -> 64%, top: -5%)
+       - Nút -0.1 tăng +20% theo 2 chiều lên & xuống (42% -> 50%, chính giữa nằm ngang mép dưới Tiêu chí 4: top: 100%, translateY(-50%))
+       - Vẫn giữ khoảng trống sạch sẽ (~34px) giữa -0.3 và -0.1 */
     .wing-col.align-rows-4 .pill-unit.dual-pill.pill-03 {
       position: absolute;
-      top: 0;
-      width: 100%;
-      height: 54%;
+      top: -5%;
+      width: min(100%, 300px);
+      height: 64%;
     }
     .wing-col.align-rows-4 .pill-unit.dual-pill.pill-01 {
       position: absolute;
       top: 100%;
       transform: translateY(-50%);
-      width: 92%;
-      height: 42%;
+      width: min(92%, 276px);
+      height: 50%;
     }
     .wing-col.align-rows-4.wing-left .pill-unit.dual-pill { left: 0; }
     .wing-col.align-rows-4.wing-right .pill-unit.dual-pill { right: 0; }
 
     /* CHẾ ĐỘ QUYỀN SÁNG TẠO (10 TIÊU CHÍ) */
     .wing-col.is-freestyle .pill-unit.dual-pill.pill-03 {
-      width: 100%;
-      flex: 1.2;
+      width: min(100%, 300px);
+      height: 136px;
+      flex: none;
     }
     .wing-col.is-freestyle .pill-unit.dual-pill.pill-01 {
-      width: 92%;
-      flex: 0.9;
+      width: min(92%, 276px);
+      height: 108px;
+      flex: none;
     }
 
     /* CHẾ ĐỘ 1 BÊN (ĐÔI / ĐỒNG ĐỘI) */
     .wing-col.align-rows-4 .pill-unit.single-pill.pill-03 {
       position: absolute;
-      top: 50%;
+      top: 46%;
       left: 0;
       transform: translateY(-50%);
-      width: 100%;
-      height: 64%;
+      width: min(100%, 310px);
+      height: 76%;
     }
     .wing-col.align-rows-4 .pill-unit.single-pill.pill-01 {
       position: absolute;
-      top: 50%;
+      top: 46%;
       right: 0;
       transform: translateY(-50%);
-      width: 92%;
-      height: 52%;
+      width: min(92%, 285px);
+      height: 62%;
     }
     .wing-col.is-freestyle .pill-unit.single-pill.pill-03 {
-      width: 100%;
-      height: 62%;
-      margin: auto 0;
+      width: min(100%, 310px);
+      height: 148px;
     }
     .wing-col.is-freestyle .pill-unit.single-pill.pill-01 {
-      width: 92%;
-      height: 50%;
-      margin: auto 0;
+      width: min(92%, 285px);
+      height: 120px;
     }
 
     /* Mảng màu nền đậm phần đầu bo tròn phía trong (chứa vòng tròn đếm số 0) */
@@ -341,12 +383,12 @@
       touch-action: manipulation;
     }
 
-    /* Mảng màu sáng nổi bật bên ngoài (62% chiều rộng -> còn 38% cho phần đầu bo tròn chứa nút hoàn tác) */
+    /* Mảng màu sáng nổi bật bên ngoài (58% chiều rộng -> 42% cho đầu bo cong chứa nút đếm số phóng to +15%) */
     .pill-color-band {
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 62%;
+      width: 58%;
       display: flex;
       align-items: center;
       padding: 0 3cqw;
@@ -386,11 +428,11 @@
       clip-path: inset(50%);
     }
 
-    /* Vòng tròn viền sáng -0.3 / -0.1 luôn tròn đều và không bao giờ tràn kể cả khi phóng to */
+    /* Vòng tròn viền sáng -0.3 / -0.1 */
     .btn-circle-main {
       position: relative;
-      width: min(84cqh, 50cqw);
-      height: min(84cqh, 50cqw);
+      width: min(84cqh, 48cqw);
+      height: min(84cqh, 48cqw);
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
       color: #ffffff; font-weight: 900;
@@ -400,16 +442,15 @@
     }
     .btn-circle-main.main-blue {
       background: radial-gradient(circle at 35% 30%, rgba(125, 211, 252, 0.32) 0%, rgba(14, 165, 233, 0.14) 70%, rgba(2, 132, 199, 0.22) 100%);
-      border: 2.5px solid rgba(186, 230, 253, 0.82);
+      border: 2.5px solid rgba(186, 230, 253, 0.85);
       box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.25);
     }
     .btn-circle-main.main-red {
       background: radial-gradient(circle at 35% 30%, rgba(254, 205, 211, 0.3) 0%, rgba(244, 63, 94, 0.14) 70%, rgba(190, 18, 60, 0.22) 100%);
-      border: 2.5px solid rgba(254, 205, 211, 0.82);
+      border: 2.5px solid rgba(254, 205, 211, 0.85);
       box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.28), 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
-    /* Phản hồi thị giác khi chạm bất kỳ vị trí nào trên vùng trừ điểm */
     .pill-deduct-zone:active .pill-color-band,
     .pill-deduct-zone.is-pressed .pill-color-band {
       filter: brightness(1.22);
@@ -424,22 +465,22 @@
     .main-num {
       line-height: 1; text-shadow: 0 2px 5px rgba(0,0,0,0.48); white-space: nowrap;
       pointer-events: none;
-      font-size: clamp(13px, min(36cqh, 18.5cqw), 62px);
+      font-size: clamp(20px, min(36cqh, 17cqw), 56px);
     }
 
-    /* Vòng tròn nhỏ đếm số lần bấm trừ (hoàn tác): giới hạn chặt cả cqh & cqw + căn giữa mảng đậm 38% => KHÔNG BAO GIỜ TRÀN KHI PHÓNG TO */
+    /* Vòng tròn số đếm hoàn tác: TO LÊN +15% và DỊCH SÁT RA PHẦN BO CONG, KHÔNG BAO GIỜ TRÀN */
     .btn-circle-count {
       position: absolute;
       top: 50%;
       z-index: 4;
-      width: min(62cqh, 28cqw);
-      height: min(62cqh, 28cqw);
+      width: min(74cqh, 33cqw);
+      height: min(74cqh, 33cqw);
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.36);
-      background: rgba(2, 8, 26, 0.58);
-      color: #cbd5e1;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      background: rgba(2, 8, 26, 0.62);
+      color: #e2e8f0;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
-      font-size: clamp(11px, min(35cqh, 16cqw), 46px);
+      font-size: clamp(20px, min(42cqh, 19cqw), 52px);
       line-height: 1;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
@@ -449,36 +490,32 @@
       box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
       transition: transform 0.08s ease, background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
     }
+    /* Đặt sát mép phần bo cong */
     .wing-left .btn-circle-count {
-      right: 19%;
-      transform: translate(50%, -50%);
+      right: 11px;
+      transform: translateY(-50%);
     }
     .wing-right .btn-circle-count {
-      left: 19%;
-      transform: translate(-50%, -50%);
+      left: 11px;
+      transform: translateY(-50%);
     }
+    .wing-left .pill-01 .btn-circle-count { right: 9px; }
+    .wing-right .pill-01 .btn-circle-count { left: 9px; }
 
     .btn-circle-count.has-count {
       color: #ffea00;
-      border-color: rgba(255, 234, 0, 0.85);
-      background: rgba(8, 16, 40, 0.88);
+      border-color: rgba(255, 234, 0, 0.88);
+      background: rgba(8, 16, 40, 0.9);
     }
-    .wing-left .btn-circle-count:active,
-    .wing-left .btn-circle-count.is-pressed {
-      transform: translate(50%, -50%) scale(0.88);
-      background: rgba(255, 234, 0, 0.32);
-      color: #ffea00;
-      border-color: #ffea00;
-    }
-    .wing-right .btn-circle-count:active,
-    .wing-right .btn-circle-count.is-pressed {
-      transform: translate(-50%, -50%) scale(0.88);
+    .btn-circle-count:active,
+    .btn-circle-count.is-pressed {
+      transform: translateY(-50%) scale(0.88);
       background: rgba(255, 234, 0, 0.32);
       color: #ffea00;
       border-color: #ffea00;
     }
 
-    /* ================= KHUNG TIÊU CHÍ GIỮA (CÒN ~80% CHIỀU RỘNG = 42.4%) ================= */
+    /* ================= KHUNG TIÊU CHÍ GIỮA (MÀU NỀN CHUYỂN TIẾP XANH - ĐỎ GIỐNG ĐƯỜNG KẺ NGANG) ================= */
     .criteria-list {
       grid-column: 2;
       grid-row: 1;
@@ -494,7 +531,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 5px;
+      gap: 6px;
       overflow-y: auto;
       scrollbar-width: none;
     }
@@ -505,43 +542,91 @@
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
       gap: 10px;
-      padding: 4px 12px;
+      padding: 6px 12px;
       border-radius: 12px;
-      background: rgba(15, 26, 48, 0.78);
-      border: 2px solid #223863;
+      background: linear-gradient(90deg, rgba(0, 150, 255, 0.34) 0%, rgba(29, 99, 255, 0.28) 50%, rgba(0, 180, 255, 0.34) 100%);
+      border: 2px solid rgba(56, 189, 248, 0.45);
       cursor: pointer;
       touch-action: manipulation;
       transition: 0.12s;
       min-height: 0;
+      overflow: hidden;
     }
     .criteria-list.is-freestyle .crit-row-single {
-      flex: 0 0 auto; padding: 6px 12px;
+      flex: 0 0 46px; padding: 4px 12px;
     }
     .crit-row-single.active-row {
-      background: rgba(24, 48, 92, 0.94);
+      background: linear-gradient(90deg, rgba(0, 175, 255, 0.5) 0%, rgba(29, 99, 255, 0.44) 50%, rgba(0, 196, 255, 0.5) 100%);
       border-color: #ffea00;
       box-shadow: 0 0 14px rgba(255, 234, 0, 0.34);
     }
+
+    .crit-row-dual {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 82px;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(0, 165, 255, 0.36) 0%, rgba(29, 99, 255, 0.30) 36%, rgba(145, 58, 172, 0.28) 50%, rgba(255, 42, 85, 0.30) 64%, rgba(255, 96, 118, 0.36) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .pad-canvas.is-swapped .crit-row-dual {
+      background: linear-gradient(90deg, rgba(255, 96, 118, 0.36) 0%, rgba(255, 42, 85, 0.30) 36%, rgba(145, 58, 172, 0.28) 50%, rgba(29, 99, 255, 0.30) 64%, rgba(0, 165, 255, 0.36) 100%);
+    }
+    .criteria-list.is-freestyle .crit-row-dual {
+      flex: 0 0 46px; padding: 4px 8px;
+    }
+    .crit-row-dual.both-active {
+      background: linear-gradient(90deg, rgba(0, 180, 255, 0.5) 0%, rgba(29, 99, 255, 0.44) 36%, rgba(162, 66, 190, 0.4) 50%, rgba(255, 46, 88, 0.44) 64%, rgba(255, 107, 128, 0.5) 100%);
+      border-color: rgba(255, 234, 0, 0.88);
+      box-shadow: 0 0 12px rgba(255, 234, 0, 0.28);
+    }
+    .pad-canvas.is-swapped .crit-row-dual.both-active {
+      background: linear-gradient(90deg, rgba(255, 107, 128, 0.5) 0%, rgba(255, 46, 88, 0.44) 36%, rgba(162, 66, 190, 0.4) 50%, rgba(29, 99, 255, 0.44) 64%, rgba(0, 180, 255, 0.5) 100%);
+    }
+
     .crit-label-txt {
-      font-size: clamp(14px, min(4.1vh, 2.25vw), 30px);
-      line-height: 1.25;
-      color: #cbd5e1; font-weight: 900;
+      font-size: 21px;
+      line-height: 1.2;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       pointer-events: none;
     }
     .criteria-list.is-freestyle .crit-label-txt {
-      font-size: clamp(13px, min(2.8vh, 1.85vw), 22px);
+      font-size: 16px;
     }
-    .crit-row-single.active-row .crit-label-txt { color: #ffffff; }
 
+    .dual-crit-mid {
+      position: relative;
+      text-align: center; cursor: pointer; min-width: 0; padding: 2px 3px;
+      touch-action: manipulation;
+      display: flex; align-items: center; justify-content: center;
+      height: 100%;
+    }
+    .dual-crit-mid .crit-label-txt {
+      font-size: 20px;
+    }
+    .criteria-list.is-freestyle .dual-crit-mid .crit-label-txt {
+      font-size: 15px;
+    }
+
+    /* Ô điểm tiêu chí: KHÓA CỨNG 100% CHIỀU CAO BÊN TRONG HÀNG TIÊU CHÍ, KHÔNG BAO GIỜ TRÀN RA NGOÀI KHUNG */
     .score-box {
       position: relative;
-      min-width: clamp(58px, 7.6vw, 118px);
-      padding: 4px 10px;
-      border-radius: 10px;
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      padding: 0 6px;
+      border-radius: 9px;
       text-align: center;
-      font-size: clamp(20px, min(5.4vh, 3.2vw), 42px);
-      line-height: 1.08;
+      font-size: 29px;
+      line-height: 1;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       border: 2.5px solid transparent;
@@ -549,11 +634,13 @@
       touch-action: manipulation;
       transition: 0.12s;
       display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .crit-row-single .score-box {
+      width: 86px;
     }
     .criteria-list.is-freestyle .score-box {
-      font-size: clamp(16px, min(3.8vh, 2.3vw), 28px);
-      min-width: clamp(52px, 6.8vw, 92px);
-      padding: 4px 7px;
+      font-size: 22px;
     }
     .score-box.box-single {
       background: #9f1239; color: #ffffff; border-color: #fb7185;
@@ -561,87 +648,52 @@
     }
     .crit-row-single.active-row .score-box.box-single {
       background: #e11d48; border-color: #ffea00; color: #ffea00;
-      box-shadow: 0 0 10px rgba(255, 234, 0, 0.48);
-    }
-
-    .crit-row-dual {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 8px;
-      border-radius: 12px;
-      background: rgba(12, 22, 42, 0.78);
-      border: 2px solid #20355e;
-      min-height: 0;
-    }
-    .criteria-list.is-freestyle .crit-row-dual {
-      flex: 0 0 auto; padding: 5px 8px;
-    }
-    .crit-row-dual.both-active {
-      background: rgba(20, 38, 72, 0.94);
-      border-color: rgba(255, 234, 0, 0.6);
-    }
-    .dual-crit-mid {
-      position: relative;
-      text-align: center; cursor: pointer; min-width: 0; padding: 2px 3px;
-      touch-action: manipulation;
-      display: block;
-    }
-    .dual-crit-mid .crit-label-txt {
-      font-size: clamp(12px, min(3.6vh, 1.85vw), 26px);
-      color: #f1f5f9;
-    }
-    .criteria-list.is-freestyle .dual-crit-mid .crit-label-txt {
-      font-size: clamp(11px, min(2.5vh, 1.55vw), 19px);
+      box-shadow: 0 0 10px rgba(255, 234, 0, 0.5);
     }
     .score-box.box-blue {
-      background: #0d3b8e; color: #ffffff; border-color: #3b82f6;
+      background: #0d3b8e; color: #ffffff; border-color: #60a5fa;
     }
     .score-box.box-blue.sel-active {
       background: #1d63ff; border-color: #ffea00; color: #ffea00;
-      box-shadow: 0 0 12px rgba(255, 234, 0, 0.58);
+      box-shadow: 0 0 10px rgba(255, 234, 0, 0.65);
     }
     .score-box.box-red {
-      background: #881337; color: #ffffff; border-color: #f43f5e;
+      background: #881337; color: #ffffff; border-color: #fb7185;
     }
     .score-box.box-red.sel-active {
       background: #e11d48; border-color: #ffea00; color: #ffea00;
-      box-shadow: 0 0 12px rgba(255, 234, 0, 0.58);
+      box-shadow: 0 0 10px rgba(255, 234, 0, 0.65);
     }
 
-    /* CỤM 3 NÚT: SEND (+50%), DƯỚI LÀ 2 NÚT ĐỔI BÊN & ĐẶT LẠI (+25%) */
+    /* ================= CỤM NÚT ĐÁY: SEND (-10% CAO) + 3 NÚT ĐỔI BÊN / ĐẶT LẠI / ĐỔI TT BẰNG NHAU (-10% RỘNG, +10% CAO) ================= */
     .send-row {
       grid-column: 1 / -1;
       grid-row: 2;
       position: relative;
       z-index: 2;
       pointer-events: none;
-      --send-w: min(92vw, clamp(248px, 34.5vw, 340px));
-      --send-h: clamp(50px, 13.8vh, 86px);
-      --sub-h: clamp(26px, 5.8vh, 36px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
-      margin-bottom: calc(var(--sub-h) * 0.72);
+      margin-bottom: 10px;
     }
     .send-row > * {
       pointer-events: auto;
     }
     .btn-send-pill {
       position: relative;
-      width: var(--send-w);
-      height: var(--send-h);
+      width: 332px;
+      height: 64px;
       padding: 0 20px;
       border-radius: 999px;
       border: 3px solid #ffea00;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       color: #ffffff;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
-      font-size: clamp(24px, min(5.6vh, 3.6vw), 42px);
+      font-size: 32px;
       font-weight: 900;
       letter-spacing: 1.5px;
       text-transform: uppercase;
@@ -656,29 +708,29 @@
       border-color: #00e676; color: #00e676; opacity: 0.72; pointer-events: none;
     }
 
+    /* Hàng 3 nút đều nhau: ⇄ ĐỔI BÊN | ↺ ĐẶT LẠI | ĐỔI TT (mỗi nút rộng 142px = -10%, cao 38px = +10%) */
     .sub-actions-row {
-      width: var(--send-w);
       display: flex;
-      align-items: stretch;
+      align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
     }
     .btn-sub-action {
       position: relative;
-      flex: 1;
-      min-width: 0;
-      height: var(--sub-h);
-      padding: 0 12px;
+      width: 142px;
+      height: 38px;
+      padding: 0 8px;
       border-radius: 999px;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
-      font-size: clamp(13px, min(2.8vh, 1.85vw), 22px);
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       text-transform: uppercase;
       display: flex; align-items: center; justify-content: center;
       white-space: nowrap; overflow: hidden;
       cursor: pointer; touch-action: manipulation;
       transition: 0.15s;
+      flex-shrink: 0;
     }
     .btn-swap-sub {
       border: 2px solid #f59e0b;
@@ -700,28 +752,53 @@
     }
     .btn-reset-sub:active { color: #ffea00; border-color: #ffea00; transform: scale(0.96); }
 
-    /* HỖ TRỢ MÀN HÌNH DỌC TRÊN ĐIỆN THOẠI NHỎ */
-    @media (orientation: portrait) and (max-width: 600px) {
-      .tb-meta-row { padding: 4px 8px 6px 8px; gap: 6px; }
-      .tb-score-row { padding: 5px 8px 4px 8px; gap: 6px; }
-      .pad-stage {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: minmax(0, 1fr) auto auto;
-        gap: 8px; padding: 8px 0;
-      }
-      .criteria-list { grid-column: 1 / -1; grid-row: 1; padding: 0 8px; }
-      .wing-col.wing-left { grid-column: 1; grid-row: 2; display: flex; }
-      .wing-col.wing-right { grid-column: 2; grid-row: 2; display: flex; }
-      .wing-col.align-rows-4 { display: flex; flex-direction: column; }
-      .wing-col.align-rows-4 .wing-pills-stack { grid-row: auto; height: auto; display: flex; flex-direction: column; gap: 10px; }
-      .wing-col.align-rows-4.wing-left .wing-pills-stack { align-items: flex-start; }
-      .wing-col.align-rows-4.wing-right .wing-pills-stack { align-items: flex-end; }
-      .wing-col.align-rows-4 .pill-unit.dual-pill,
-      .wing-col.align-rows-4 .pill-unit.single-pill { position: relative; top: auto; left: auto; right: auto; transform: none; }
-      .wing-col.align-rows-4 .pill-unit.dual-pill.pill-03, .wing-col.align-rows-4 .pill-unit.single-pill.pill-03 { height: 82px; width: 96%; flex: none; }
-      .wing-col.align-rows-4 .pill-unit.dual-pill.pill-01, .wing-col.align-rows-4 .pill-unit.single-pill.pill-01 { height: 64px; width: 88%; flex: none; }
-      .send-row { grid-column: 1 / -1; grid-row: 3; --send-w: min(92%, 320px); --send-h: 56px; --sub-h: 32px; margin-bottom: 6px; }
+    .btn-exit-sub {
+      border: 2px solid #476294;
+      background: #12203b;
+      color: #e2e8f0;
     }
+    .btn-exit-sub:active { color: #ffea00; border-color: #ffea00; transform: scale(0.96); }
+
+    /* CHẾ ĐỘ DỌC ĐIỆN THOẠI (KHI CHƯA XOAY NGANG) — VẪN SCALE CỐ ĐỊNH KHÔNG CHỒNG */
+    .pad-canvas.is-portrait .tb-meta-row { height: 34px; padding: 0 10px 2px 10px; }
+    .pad-canvas.is-portrait .tb-cat { font-size: 14px; max-width: 240px; }
+    .pad-canvas.is-portrait .tb-round { font-size: 13px; }
+    .pad-canvas.is-portrait .tb-score-row {
+      grid-template-columns: minmax(0, 1fr) 64px 104px 64px minmax(0, 1fr);
+      height: 68px; padding: 4px 0;
+    }
+    .pad-canvas.is-portrait .tb-ath-col-left { padding: 0 4px 0 8px; }
+    .pad-canvas.is-portrait .tb-ath-col-right { padding: 0 8px 0 4px; }
+    .pad-canvas.is-portrait .tb-ath-name { height: 24px; min-height: 24px; max-height: 24px; }
+    .pad-canvas.is-portrait .tb-ath-name-txt { font-size: 15px; }
+    .pad-canvas.is-portrait .tb-ath-unit,
+    .pad-canvas.is-portrait .tb-score-acc,
+    .pad-canvas.is-portrait .tb-score-pres { font-size: 12px; }
+    .pad-canvas.is-portrait .tb-score-preview-big { font-size: 28px; }
+    .pad-canvas.is-portrait .tb-timer { font-size: 24px; }
+    .pad-canvas.is-portrait .pad-stage {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: minmax(0, 1fr) 230px auto;
+      row-gap: 10px; column-gap: 10px; padding: 8px 0;
+    }
+    .pad-canvas.is-portrait .criteria-list { grid-column: 1 / -1; grid-row: 1; padding: 0 10px; }
+    .pad-canvas.is-portrait .wing-col.wing-left { grid-column: 1; grid-row: 2; display: flex; }
+    .pad-canvas.is-portrait .wing-col.wing-right { grid-column: 2; grid-row: 2; display: flex; }
+    .pad-canvas.is-portrait .wing-col.align-rows-4 { display: flex; flex-direction: column; }
+    .pad-canvas.is-portrait .wing-col.align-rows-4 .wing-pills-stack {
+      grid-row: auto; position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; gap: 12px;
+    }
+    .pad-canvas.is-portrait .wing-col.wing-left .wing-pills-stack { align-items: flex-start; }
+    .pad-canvas.is-portrait .wing-col.wing-right .wing-pills-stack { align-items: flex-end; }
+    .pad-canvas.is-portrait .pill-unit.dual-pill,
+    .pad-canvas.is-portrait .pill-unit.single-pill { position: relative; top: auto; left: auto; right: auto; transform: none; }
+    .pad-canvas.is-portrait .pill-unit.dual-pill.pill-03,
+    .pad-canvas.is-portrait .pill-unit.single-pill.pill-03 { height: 108px; width: 96%; flex: none; }
+    .pad-canvas.is-portrait .pill-unit.dual-pill.pill-01,
+    .pad-canvas.is-portrait .pill-unit.single-pill.pill-01 { height: 86px; width: 88%; flex: none; }
+    .pad-canvas.is-portrait .send-row { grid-column: 1 / -1; grid-row: 3; margin-bottom: 6px; }
+    .pad-canvas.is-portrait .btn-send-pill { width: 300px; height: 56px; font-size: 28px; }
+    .pad-canvas.is-portrait .btn-sub-action { width: 134px; height: 36px; font-size: 14px; }
 
     /* MODAL XÁC NHẬN (SEND / ĐỔI TT / ĐẶT LẠI) & LỚP PHỦ ĐÃ NỘP ĐIỂM */
     .pad-locked-banner {
@@ -770,48 +847,55 @@
 
   <!-- MÀN HÌNH CHẤM ĐIỂM CHÍNH -->
   <div id="padScreen">
-    <div id="topBar" class="top-bar">
-      <!-- DẢI TRÊN: FOX-TAEKWONDO | ĐỔI TRỌNG TÀI  —  TÊN NỘI DUNG  —  CHUNG KẾT -->
-      <div class="tb-meta-row">
-        <div class="tb-meta-left">
-          <span class="tb-brand-pill">FOX-TAEKWONDO</span>
-          <button type="button" class="tb-exit-btn" onclick="askConfirmExitRole()">ĐỔI TRỌNG TÀI</button>
+    <div id="padCanvas" class="pad-canvas">
+      <div id="topBar" class="top-bar">
+        <!-- DẢI TRÊN: FOX-TAEKWONDO | NỘI DUNG (CHÍNH GIỮA MÀN HÌNH) | CHUNG KẾT -->
+        <div class="tb-meta-row">
+          <div class="tb-meta-left">
+            <span class="tb-brand-pill">FOX-TAEKWONDO</span>
+          </div>
+          <div id="tbCategory" class="tb-cat">NỘI DUNG QUYỀN</div>
+          <div id="tbRound" class="tb-round">CHUNG KẾT</div>
         </div>
-        <div id="tbCategory" class="tb-cat">NỘI DUNG QUYỀN</div>
-        <div id="tbRound" class="tb-round">CHUNG KẾT</div>
+
+        <!-- DẢI DƯỚI (5 CỘT CĂN CHÍNH XÁC ĐIỂM TỔNG VỚI 2 MÉP NGOÀI TIÊU CHÍ) -->
+        <div class="tb-score-row">
+          <div id="tbLeftInfo" class="tb-ath-col tb-ath-col-left"></div>
+          <div id="tbLeftTotal" class="tb-total-col"></div>
+          <div class="tb-center">
+            <div id="tbTimer" class="tb-timer">1:30</div>
+            <div id="tbPoomsae" class="tb-poomsae">TAEGEUK 4</div>
+            <div id="tbJudgeId" class="tb-judge-tag">R1</div>
+          </div>
+          <div id="tbRightTotal" class="tb-total-col"></div>
+          <div id="tbRightInfo" class="tb-ath-col tb-ath-col-right"></div>
+        </div>
       </div>
 
-      <!-- DẢI DƯỚI (NGĂN CÁCH BỞI ĐƯỜNG KẺ PHÁT SÁNG XANH - ĐỎ): ĐIỂM/TÊN TRÁI | ĐỒNG HỒ + BÀI QUYỀN + R1 | TÊN/ĐIỂM PHẢI -->
-      <div class="tb-score-row">
-        <div id="tbLeftInfo" class="tb-side-line tb-side-left"></div>
-        <div class="tb-center">
-          <div id="tbTimer" class="tb-timer">1:30</div>
-          <div id="tbPoomsae" class="tb-poomsae">TAEGEUK 4</div>
-          <div id="tbJudgeId" class="tb-judge-tag">R1</div>
-        </div>
-        <div id="tbRightInfo" class="tb-side-line tb-side-right"></div>
-      </div>
-    </div>
+      <div class="pad-stage">
+        <div id="leftWingCol" class="wing-col wing-left align-rows-4"></div>
+        <div id="criteriaList" class="criteria-list"></div>
+        <div id="rightWingCol" class="wing-col wing-right align-rows-4"></div>
 
-    <div class="pad-stage">
-      <div id="leftWingCol" class="wing-col wing-left align-rows-4"></div>
-      <div id="criteriaList" class="criteria-list"></div>
-      <div id="rightWingCol" class="wing-col wing-right align-rows-4"></div>
-
-      <div class="send-row">
-        <label for="sw-send" id="btnSubmitScore" class="btn-send-pill" onclick="askConfirmSend()">
-          <input type="checkbox" id="sw-send" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
-          <span id="btnSubmitScoreTxt">SEND</span>
-        </label>
-        <div class="sub-actions-row">
-          <label for="sw-swap" id="btnSwapSides" class="btn-sub-action btn-swap-sub" onclick="toggleSwapSides()" title="Đổi vị trí Xanh / Đỏ trái-phải cho khớp hướng ngồi">
-            <input type="checkbox" id="sw-swap" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
-            <span>⇄ ĐỔI BÊN</span>
+        <div class="send-row">
+          <label for="sw-send" id="btnSubmitScore" class="btn-send-pill" onclick="askConfirmSend()">
+            <input type="checkbox" id="sw-send" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
+            <span id="btnSubmitScoreTxt">SEND</span>
           </label>
-          <label for="sw-reset" class="btn-sub-action btn-reset-sub" onclick="askConfirmReset()">
-            <input type="checkbox" id="sw-reset" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
-            <span>↺ ĐẶT LẠI</span>
-          </label>
+          <div class="sub-actions-row">
+            <label for="sw-swap" id="btnSwapSides" class="btn-sub-action btn-swap-sub" onclick="toggleSwapSides()" title="Đổi vị trí Xanh / Đỏ trái-phải cho khớp hướng ngồi">
+              <input type="checkbox" id="sw-swap" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
+              <span>⇄ ĐỔI BÊN</span>
+            </label>
+            <label for="sw-reset" class="btn-sub-action btn-reset-sub" onclick="askConfirmReset()">
+              <input type="checkbox" id="sw-reset" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
+              <span>↺ ĐẶT LẠI</span>
+            </label>
+            <label for="sw-exit" class="btn-sub-action btn-exit-sub" onclick="askConfirmExitRole()">
+              <input type="checkbox" id="sw-exit" class="ios-sw" switch tabindex="-1" aria-hidden="true" onclick="event.stopPropagation()">
+              <span>ĐỔI TT</span>
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1216,6 +1300,7 @@
           judgeStatusRef.child(id).onDisconnect().remove();
           document.getElementById('setupScreen').style.display = 'none';
           document.getElementById('padScreen').style.display = 'flex';
+          fitPadCanvasToViewport();
           currentSessionKey = boardState.sessionKey || '';
           resetAllPadState();
           attachMySubmissionWatcher(currentSessionKey);
@@ -1456,10 +1541,15 @@
       const crits = getActiveCriteria();
       const pName = boardState.activePoomsae === 2 ? (boardState.poomsae2 || 'Bài 2') : (boardState.poomsae1 || 'Bài 1');
 
-      // 1. Header
+      // 1. Header & đồng bộ trạng thái đảo bên lên toàn canvas (nền tiêu chí đổi chiều xanh-đỏ theo)
       const topBar = document.getElementById('topBar');
+      const padCanvas = document.getElementById('padCanvas');
       topBar.classList.toggle('is-dual', dual);
       topBar.classList.toggle('is-swapped', dual && isSwappedSides);
+      if (padCanvas) {
+        padCanvas.classList.toggle('is-dual', dual);
+        padCanvas.classList.toggle('is-swapped', dual && isSwappedSides);
+      }
 
       const swapBtn = document.getElementById('btnSwapSides');
       if (swapBtn) {
@@ -1474,9 +1564,9 @@
       updateTimerText();
 
       const leftInfo = document.getElementById('tbLeftInfo');
+      const leftTotal = document.getElementById('tbLeftTotal');
+      const rightTotal = document.getElementById('tbRightTotal');
       const rightInfo = document.getElementById('tbRightInfo');
-
-      rightInfo.classList.toggle('is-single-scores', !dual);
 
       if (dual) {
         const bSum = calcSideSummary('blue');
@@ -1488,30 +1578,34 @@
           ? { sum: bSum, nameCol: '#93c5fd', name: boardState.blueName || 'CHUNG', unit: boardState.blueUnit || '' }
           : { sum: rSum, nameCol: '#fda4af', name: boardState.redName || 'HONG', unit: boardState.redUnit || '' };
 
-        // Bên trái: Tên VĐV (trên) / Đơn vị (dưới) — Điểm 4 (cam) | Điểm 6 (vàng nhạt) — Điểm tổng (vàng đậm)
+        // Bên trái: Tên VĐV (cố định chiều cao, tự giảm cỡ chữ nếu dài) / [Đơn vị (trái) ... Điểm 4|6 (phải - vị trí xanh lá)] | Điểm tổng (căn giữa mép trái tiêu chí)
         leftInfo.innerHTML = `
           <div class="tb-ath-block align-left">
-            <span class="tb-ath-name" style="color:${leftData.nameCol};">${escapeHtml(leftData.name)}</span>
-            ${leftData.unit ? `<span class="tb-ath-unit">${escapeHtml(leftData.unit)}</span>` : ''}
-          </div>
-          <div class="tb-scores-inline">
-            <span class="tb-score-acc">${leftData.sum.accuracy.toFixed(1)}</span>
-            <span class="tb-score-sep">|</span>
-            <span class="tb-score-pres">${leftData.sum.presentation.toFixed(1)}</span>
-            <span class="tb-score-preview-big">${leftData.sum.total.toFixed(1)}</span>
+            <div class="tb-ath-name"><span class="tb-ath-name-txt" style="color:${leftData.nameCol};">${escapeHtml(leftData.name)}</span></div>
+            <div class="tb-ath-subrow">
+              ${leftData.unit ? `<span class="tb-ath-unit">${escapeHtml(leftData.unit)}</span>` : '<span></span>'}
+              <span class="tb-subscores">
+                <span class="tb-score-acc">${leftData.sum.accuracy.toFixed(1)}</span>
+                <span class="tb-score-sep">|</span>
+                <span class="tb-score-pres">${leftData.sum.presentation.toFixed(1)}</span>
+              </span>
+            </div>
           </div>`;
+        if (leftTotal) leftTotal.innerHTML = `<span class="tb-score-preview-big">${leftData.sum.total.toFixed(1)}</span>`;
 
-        // Bên phải (ngược lại): Điểm tổng (vàng đậm) — Điểm 6 (vàng nhạt) | Điểm 4 (cam) — Tên VĐV (trên) / Đơn vị (dưới)
+        // Bên phải (đối xứng): Điểm tổng (căn giữa mép phải tiêu chí) | Tên VĐV / [Điểm 6|4 (trái - vị trí xanh lá) ... Đơn vị (phải)]
+        if (rightTotal) rightTotal.innerHTML = `<span class="tb-score-preview-big">${rightData.sum.total.toFixed(1)}</span>`;
         rightInfo.innerHTML = `
-          <div class="tb-scores-inline">
-            <span class="tb-score-preview-big">${rightData.sum.total.toFixed(1)}</span>
-            <span class="tb-score-pres">${rightData.sum.presentation.toFixed(1)}</span>
-            <span class="tb-score-sep">|</span>
-            <span class="tb-score-acc">${rightData.sum.accuracy.toFixed(1)}</span>
-          </div>
           <div class="tb-ath-block align-right">
-            <span class="tb-ath-name" style="color:${rightData.nameCol};">${escapeHtml(rightData.name)}</span>
-            ${rightData.unit ? `<span class="tb-ath-unit">${escapeHtml(rightData.unit)}</span>` : ''}
+            <div class="tb-ath-name"><span class="tb-ath-name-txt" style="color:${rightData.nameCol};">${escapeHtml(rightData.name)}</span></div>
+            <div class="tb-ath-subrow">
+              <span class="tb-subscores">
+                <span class="tb-score-pres">${rightData.sum.presentation.toFixed(1)}</span>
+                <span class="tb-score-sep">|</span>
+                <span class="tb-score-acc">${rightData.sum.accuracy.toFixed(1)}</span>
+              </span>
+              ${rightData.unit ? `<span class="tb-ath-unit">${escapeHtml(rightData.unit)}</span>` : '<span></span>'}
+            </div>
           </div>`;
 
         // Cập nhật số lần đếm trừ cho từng bên
@@ -1543,16 +1637,19 @@
         const athUnit = boardState.athleteUnit || '';
         leftInfo.innerHTML = `
           <div class="tb-ath-block align-left">
-            <span class="tb-ath-name">${escapeHtml(athName)}</span>
-            ${athUnit ? `<span class="tb-ath-unit">${escapeHtml(athUnit)}</span>` : ''}
+            <div class="tb-ath-name"><span class="tb-ath-name-txt">${escapeHtml(athName)}</span></div>
+            <div class="tb-ath-subrow">
+              ${athUnit ? `<span class="tb-ath-unit">${escapeHtml(athUnit)}</span>` : '<span></span>'}
+              <span class="tb-subscores">
+                <span class="tb-score-acc">${sSum.accuracy.toFixed(1)}</span>
+                <span class="tb-score-sep">|</span>
+                <span class="tb-score-pres">${sSum.presentation.toFixed(1)}</span>
+              </span>
+            </div>
           </div>`;
-        rightInfo.innerHTML = `
-          <div class="tb-scores-inline">
-            <span class="tb-score-preview-big">${sSum.total.toFixed(1)}</span>
-            <span class="tb-score-pres">${sSum.presentation.toFixed(1)}</span>
-            <span class="tb-score-sep">|</span>
-            <span class="tb-score-acc">${sSum.accuracy.toFixed(1)}</span>
-          </div>`;
+        if (leftTotal) leftTotal.innerHTML = `<span class="tb-score-preview-big">${sSum.total.toFixed(1)}</span>`;
+        if (rightTotal) rightTotal.innerHTML = '';
+        rightInfo.innerHTML = '';
 
         const sCnt = getSelectedCountObj('single');
         setCountBadge('cnt-s03', sCnt.c03);
@@ -1567,6 +1664,7 @@
       }
 
       updateSubmittedOverlay();
+      requestAnimationFrame(fitHeaderAthleteNames);
     }
 
     function submitJudgeScore() {
@@ -1641,6 +1739,69 @@
         }
       }
     }
+
+
+    /* ================= CỐ ĐỊNH BỐ CỤC TỈ LỆ — SCALE ĐỒNG ĐỀU MỌI MÀN HÌNH (FULLSCREEN HAY SAFARI CÓ THANH TAB) ================= */
+    function fitPadCanvasToViewport() {
+      const canvas = document.getElementById('padCanvas');
+      if (!canvas) return;
+      const vv = window.visualViewport;
+      const vw = Math.max(240, vv ? vv.width : window.innerWidth);
+      const vh = Math.max(200, vv ? vv.height : window.innerHeight);
+
+      const isPortrait = vh > vw * 1.05;
+      canvas.classList.toggle('is-portrait', isPortrait);
+
+      if (isPortrait) {
+        const baseW = 450;
+        const baseH = 740;
+        const scale = Math.min(vw / baseW, vh / baseH);
+        const cw = Math.round(vw / scale);
+        const ch = Math.min(Math.round(vh / scale), 820);
+        canvas.style.width = cw + 'px';
+        canvas.style.height = ch + 'px';
+        canvas.style.transform = `scale(${scale.toFixed(4)})`;
+      } else {
+        const minW = 1020;
+        const baseH = 540;
+        const scale = Math.min(vw / minW, vh / baseH);
+        const cw = Math.round(vw / scale);
+        const ch = Math.min(Math.round(vh / scale), 580);
+        canvas.style.width = cw + 'px';
+        canvas.style.height = ch + 'px';
+        canvas.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+      requestAnimationFrame(fitHeaderAthleteNames);
+    }
+
+    /* Tự động giảm cỡ chữ tên VĐV khi quá dài để hiện đủ 100%, giữ nguyên chiều cao vùng tên */
+    function fitHeaderAthleteNames() {
+      document.querySelectorAll('#padCanvas .tb-ath-name').forEach(box => {
+        const span = box.querySelector('.tb-ath-name-txt');
+        if (!span) return;
+        span.style.fontSize = '';
+        const availW = box.clientWidth;
+        if (availW <= 0) return;
+        const basePx = parseFloat(window.getComputedStyle(span).fontSize) || 20;
+        const curW = span.scrollWidth;
+        if (curW <= availW) return;
+        let nextPx = Math.max(9, Math.floor(basePx * (availW / curW) * 0.96 * 2) / 2);
+        span.style.fontSize = nextPx + 'px';
+        let guard = 0;
+        while (guard < 16 && nextPx > 9 && span.scrollWidth > availW) {
+          nextPx = Math.max(9, nextPx - 0.5);
+          span.style.fontSize = nextPx + 'px';
+          guard++;
+        }
+      });
+    }
+
+    window.addEventListener('resize', fitPadCanvasToViewport);
+    window.addEventListener('orientationchange', () => setTimeout(fitPadCanvasToViewport, 80));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitPadCanvasToViewport);
+    }
+    fitPadCanvasToViewport();
 
     renderSetupButtons();
   </script>
