@@ -1097,6 +1097,8 @@
       selectedKey = { single: firstKey, blue: firstKey, red: firstKey };
       isSubmitted = false;
       lastHydratedToken = '';
+      lastAppliedEditNonce = 0;
+      latestMySubVal = null;
       closeConfirmModal();
       updateSubmittedOverlay();
     }
@@ -1242,15 +1244,20 @@
       el.classList.toggle('timer-red', localTimerSec <= 0);
     }
 
-    /* ================= KHÔI PHỤC ĐIỂM CŨ TRÊN TAY BẤM KHI THƯ KÝ BẤM "MỞ SỬA" ================= */
+    /* ================= KHÔI PHỤC ĐIỂM CŨ TRÊN TAY BẤM KHI THƯ KÝ CHỌN TRẬN & BẤM "MỞ SỬA" ================= */
     let lastHydratedToken = '';
+    let lastAppliedEditNonce = 0;
+    let latestMySubVal = null;
 
     function hydrateSideScoresFromObj(sideKey, sideObj) {
-      if (!sideObj) return;
+      if (!sideObj || typeof sideObj !== 'object') return false;
       const crits = getActiveCriteria();
       const clamp1 = (v, mn, mx) => Math.max(mn, Math.min(mx, Number(Number(v).toFixed(1))));
 
-      if (sideObj.breakdown && typeof sideObj.breakdown === 'object') {
+      const hasMatchingBreakdown = sideObj.breakdown && typeof sideObj.breakdown === 'object' &&
+        crits.some(c => sideObj.breakdown[c.key] !== undefined && sideObj.breakdown[c.key] !== null && !isNaN(Number(sideObj.breakdown[c.key])));
+
+      if (hasMatchingBreakdown) {
         crits.forEach(c => {
           const rawV = sideObj.breakdown[c.key];
           const val = (rawV !== undefined && rawV !== null && !isNaN(Number(rawV)))
@@ -1269,10 +1276,11 @@
             dedCounts[sideKey][c.key] = { c03: Math.floor(diff / 3), c01: diff % 3 };
           }
         });
-        return;
+        return true;
       }
 
       // Fallback nếu dữ liệu cũ chỉ có accuracy + presentation (chưa lưu breakdown)
+      let didFill = false;
       const fillGroup = (groupName, targetSum) => {
         const gCrits = crits.filter(c => c.group === groupName);
         if (!gCrits.length) return;
@@ -1294,21 +1302,67 @@
           const diff = Math.max(0, Math.round((c.max - v) * 10));
           dedCounts[sideKey][c.key] = { c03: Math.floor(diff / 3), c01: diff % 3 };
         });
+        didFill = true;
       };
       if (sideObj.accuracy != null) fillGroup('acc', sideObj.accuracy);
       if (sideObj.presentation != null) fillGroup('pres', sideObj.presentation);
+      return didFill;
     }
 
     function hydratePadFromSubmission(val) {
-      if (!val || typeof val !== 'object') return;
+      if (!val || typeof val !== 'object') return false;
       const dual = isDualBoardMode();
       if (dual && (val.dual || val.blue || val.red)) {
-        if (val.blue) hydrateSideScoresFromObj('blue', val.blue);
-        if (val.red) hydrateSideScoresFromObj('red', val.red);
+        const bOk = val.blue ? hydrateSideScoresFromObj('blue', val.blue) : false;
+        const rOk = val.red ? hydrateSideScoresFromObj('red', val.red) : false;
+        return bOk || rOk;
       } else if (!dual) {
         const src = (val.accuracy != null || val.breakdown) ? val : (val.blue || val.red || null);
-        if (src) hydrateSideScoresFromObj('single', src);
+        if (src) return hydrateSideScoresFromObj('single', src);
       }
+      return false;
+    }
+
+    function getEmbeddedMyEditSub() {
+      if (!myJudgeId || !boardState || !boardState.editSubmissions) return null;
+      return boardState.editSubmissions[myJudgeId] || null;
+    }
+
+    function applyEmbeddedEditIfPresent(forceApply = false) {
+      if (!myJudgeId) return false;
+      const emb = getEmbeddedMyEditSub();
+      const nonce = Number(boardState.editNonce) || 0;
+
+      // Trường hợp 1: Thư ký vừa bấm "MỞ SỬA" (có editNonce mới) -> nạp ngay điểm cũ của trọng tài & mở khóa để sửa
+      if (nonce > 0 && (forceApply || nonce !== lastAppliedEditNonce)) {
+        const src = emb || latestMySubVal;
+        const alreadyReSubmitted = !!(latestMySubVal && latestMySubVal.submitted && Number(latestMySubVal.reopenNonce || 0) === 0 && Number(latestMySubVal.updatedAt || 0) >= nonce);
+        if (alreadyReSubmitted) {
+          lastAppliedEditNonce = nonce;
+          return false;
+        }
+        if (src) {
+          hydratePadFromSubmission(src);
+          lastHydratedToken = `${currentSessionKey}__${nonce}`;
+        }
+        lastAppliedEditNonce = nonce;
+        isSubmitted = false;
+        closeConfirmModal();
+        vibrateTap([35, 45, 35]);
+        return true;
+      }
+
+      // Trường hợp 2: Thư ký vừa chọn lại trận đã thi (chưa bấm Mở sửa) -> nạp sẵn điểm cũ của trận đó vào tay bấm
+      if (emb) {
+        const token = `${currentSessionKey}__${emb.reopenNonce || nonce || 0}`;
+        if (forceApply || token !== lastHydratedToken) {
+          hydratePadFromSubmission(emb);
+          lastHydratedToken = token;
+          isSubmitted = !!emb.submitted;
+          return true;
+        }
+      }
+      return false;
     }
 
     /* ================= LẮNG NGHE FIREBASE ================= */
@@ -1319,7 +1373,15 @@
       mySubRef = judgesRef.child(`${sessKey}/${myJudgeId}`);
       mySubRef.on('value', (snap) => {
         const val = snap.val();
+        latestMySubVal = val || null;
         if (!val) {
+          const emb = getEmbeddedMyEditSub();
+          if (emb) {
+            applyEmbeddedEditIfPresent(false);
+            ensurePadStructure();
+            updatePadDisplay();
+            return;
+          }
           if (isSubmitted) {
             isSubmitted = false;
             updateSubmittedOverlay();
@@ -1328,7 +1390,8 @@
           return;
         }
 
-        const token = `${sessKey}__${val.reopenNonce || 0}`;
+        const rNonce = Number(val.reopenNonce) || 0;
+        const token = `${sessKey}__${rNonce}`;
         const prevSubmitted = isSubmitted;
         const shouldHydrate = (token !== lastHydratedToken);
 
@@ -1337,10 +1400,14 @@
           lastHydratedToken = token;
         }
 
+        if (rNonce > 0 && rNonce > lastAppliedEditNonce) {
+          lastAppliedEditNonce = rNonce;
+        }
+
         isSubmitted = !!val.submitted;
         if (!isSubmitted && (shouldHydrate || prevSubmitted)) {
           closeConfirmModal();
-          if (val.reopenNonce) vibrateTap([35, 45, 35]);
+          if (rNonce > 0) vibrateTap([35, 45, 35]);
         }
 
         ensurePadStructure();
@@ -1364,10 +1431,16 @@
       if (boardState.sessionKey && boardState.sessionKey !== currentSessionKey) {
         currentSessionKey = boardState.sessionKey;
         resetAllPadState();
+        // Nạp ngay điểm cũ nhúng trong current (nếu trận đã thi / đang mở sửa) -> không bao giờ bị trễ hay rơi về 4.0/6.0
+        applyEmbeddedEditIfPresent(true);
         attachMySubmissionWatcher(currentSessionKey);
-      } else if (prevType !== boardState.poomsaeType || prevDual !== nextDual) {
-        const firstKey = getActiveCriteria()[0].key;
-        selectedKey = { single: firstKey, blue: firstKey, red: firstKey };
+      } else {
+        if (prevType !== boardState.poomsaeType || prevDual !== nextDual) {
+          const firstKey = getActiveCriteria()[0].key;
+          selectedKey = { single: firstKey, blue: firstKey, red: firstKey };
+        }
+        // Khi Thư ký bấm "MỞ SỬA" trên cùng phiên -> nạp lại điểm cũ của trận đó & mở khóa ngay lập tức
+        applyEmbeddedEditIfPresent(false);
       }
 
       syncPadTimer();
@@ -1493,6 +1566,7 @@
           fitPadCanvasToViewport();
           currentSessionKey = boardState.sessionKey || '';
           resetAllPadState();
+          applyEmbeddedEditIfPresent(true);
           attachMySubmissionWatcher(currentSessionKey);
           ensurePadStructure(true);
           updatePadDisplay();
@@ -1875,6 +1949,7 @@
           judgeId: myJudgeId,
           judgeName: myJudgeName || '',
           submitted: true,
+          reopenNonce: 0,
           dual: true,
           poomsaeType: boardState.poomsaeType,
           blue: Object.assign({}, bSum, { dedCounts: JSON.parse(JSON.stringify(dedCounts.blue)) }),
@@ -1887,6 +1962,7 @@
           judgeId: myJudgeId,
           judgeName: myJudgeName || '',
           submitted: true,
+          reopenNonce: 0,
           dual: false,
           poomsaeType: boardState.poomsaeType,
           accuracy: sSum.accuracy,

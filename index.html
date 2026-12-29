@@ -1324,6 +1324,14 @@
             </select>
           </div>
         </div>
+        <!-- 5. Nhân sự sân đấu (Trọng tài chính & Thư ký bàn cho Biên bản A4) -->
+        <div class="settings-sec">
+          <div class="settings-sec-title">5. Nhân sự sân đấu (In Biên bản A4)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6vw;">
+            <input id="courtChiefRefInput" class="d-input" style="width:100%;" placeholder="Tên Trọng tài chính..." onchange="saveCourtOfficials()">
+            <input id="courtSecretaryInput" class="d-input" style="width:100%;" placeholder="Tên Thư ký bàn..." onchange="saveCourtOfficials()">
+          </div>
+        </div>
       </div>
 
       <div style="display:flex; justify-content:flex-end; margin-top:1.5vh;">
@@ -1590,6 +1598,8 @@
     const currentRef = poomsaeRoot.child('current');
     const judgesRef = poomsaeRoot.child('judges');
     const judgeStatusRef = poomsaeRoot.child('judge_status');
+    const judgeNamesRef = poomsaeRoot.child('judge_names');
+    const courtOfficialsRef = poomsaeRoot.child('court_officials');
     const judgePwRef = poomsaeRoot.child('judge_password');
     const reportsRef = poomsaeRoot.child('reports');
     const catRankingsRef = poomsaeRoot.child('category_rankings');
@@ -1604,6 +1614,13 @@
 
     let queueList = [];
     let judgeOnlineMap = {};
+    let judgeNamesMap = {};
+    const COURT_OFFICIALS_STORAGE_KEY = 'fox_tkd_poomsae_officials_v1';
+    let courtOfficials = { chiefReferee: '', secretary: '' };
+    try {
+      const savedOff = localStorage.getItem(COURT_OFFICIALS_STORAGE_KEY);
+      if (savedOff) courtOfficials = Object.assign(courtOfficials, JSON.parse(savedOff) || {});
+    } catch (e) {}
     let currentJudgeSubmissions = {};
     let timerHandle = null;
     let lastTickPerf = 0;
@@ -1618,6 +1635,7 @@
     const CAT_RANKS_STORAGE_KEY = 'fox_tkd_poomsae_cat_ranks_v1';
     const MATCH_HIST_STORAGE_KEY = 'fox_tkd_poomsae_match_hist_v1';
     let matchHistoryMap = {};
+    let reportsMap = {};
     try {
       const savedRanks = localStorage.getItem(CAT_RANKS_STORAGE_KEY);
       if (savedRanks) categoryRankingsMap = JSON.parse(savedRanks) || {};
@@ -1665,7 +1683,8 @@
       publishedToSchema: false,
       drawData: null,
       autoNext: null,
-      editNonce: 0
+      editNonce: 0,
+      editSubmissions: null
     };
 
     function isDualActive(st = curState) {
@@ -1747,6 +1766,7 @@
         const pres = Math.max(0, Number(src.presentation) || 0);
         return {
           judgeId: id,
+          judgeName: (sub.judgeName || judgeNamesMap[id] || '').trim(),
           accuracy: Number(acc.toFixed(1)),
           presentation: Number(pres.toFixed(1)),
           total: Number((acc + pres).toFixed(1)),
@@ -1759,7 +1779,7 @@
       if (!list.length) {
         return {
           count: 0,
-          judges: judgeIds.map(id => ({ judgeId: id, accuracy: null, presentation: null, total: null, accDropped: false, presDropped: false })),
+          judges: judgeIds.map(id => ({ judgeId: id, judgeName: (judgeNamesMap[id] || '').trim(), accuracy: null, presentation: null, total: null, accDropped: false, presDropped: false })),
           accuracyAvg: 0, presentationAvg: 0, deduction: Number(deduction) || 0,
           finalScore: 0, rawTotalAllJudges: 0
         };
@@ -1797,7 +1817,7 @@
 
       const fullJudges = judgeIds.map(id => {
         const found = list.find(x => x.judgeId === id);
-        return found || { judgeId: id, accuracy: null, presentation: null, total: null, accDropped: false, presDropped: false };
+        return found || { judgeId: id, judgeName: (judgeNamesMap[id] || '').trim(), accuracy: null, presentation: null, total: null, accDropped: false, presDropped: false };
       });
 
       return {
@@ -1864,14 +1884,27 @@
     }
 
     /* ================= ĐỒNG BỘ FIREBASE & BROADCASTCHANNEL ================= */
-    function pushStateUpdate(partial) {
+    function pushStateUpdate(partial, skipRemoteWrite = false) {
       Object.assign(curState, partial);
       renderUI();
       if (fastSync) {
         try { fastSync.postMessage({ type: 'state', state: curState, subs: currentJudgeSubmissions }); } catch (e) {}
       }
-      if (!isTvMode) {
+      if (!isTvMode && !skipRemoteWrite) {
         currentRef.set(curState);
+      }
+    }
+
+    function writeJudgesThenPushState(sessKey, subsMap, statePatch) {
+      const cleanSubs = subsMap ? deepClonePlain(subsMap) : {};
+      pushStateUpdate(statePatch, true);
+      if (isTvMode) return;
+      const stateSnapshot = deepClonePlain(curState);
+      const syncCurrent = () => currentRef.set(stateSnapshot).catch(() => {});
+      if (sessKey && Object.keys(cleanSubs).length > 0) {
+        judgesRef.child(sessKey).set(cleanSubs).then(syncCurrent).catch(syncCurrent);
+      } else {
+        syncCurrent();
       }
     }
 
@@ -1957,6 +1990,38 @@
       renderUI();
     });
 
+    judgeNamesRef.on('value', (snap) => {
+      judgeNamesMap = snap.val() || {};
+      renderUI();
+    });
+
+    if (!isTvMode) {
+      courtOfficialsRef.on('value', (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          courtOfficials = Object.assign({ chiefReferee: '', secretary: '' }, val);
+          try { localStorage.setItem(COURT_OFFICIALS_STORAGE_KEY, JSON.stringify(courtOfficials)); } catch (e) {}
+        }
+        const cEl = document.getElementById('courtChiefRefInput');
+        const sEl = document.getElementById('courtSecretaryInput');
+        if (cEl && document.activeElement !== cEl) cEl.value = courtOfficials.chiefReferee || '';
+        if (sEl && document.activeElement !== sEl) sEl.value = courtOfficials.secretary || '';
+      });
+    }
+
+    function saveCourtOfficials() {
+      const cEl = document.getElementById('courtChiefRefInput');
+      const sEl = document.getElementById('courtSecretaryInput');
+      courtOfficials = {
+        chiefReferee: cEl ? cEl.value.trim() : '',
+        secretary: sEl ? sEl.value.trim() : ''
+      };
+      try { localStorage.setItem(COURT_OFFICIALS_STORAGE_KEY, JSON.stringify(courtOfficials)); } catch (e) {}
+      if (!isTvMode) {
+        courtOfficialsRef.set(courtOfficials).catch(() => {});
+      }
+    }
+
     if (!isTvMode) {
       judgePwRef.once('value').then(snap => {
         const pw = snap.val() || '';
@@ -1989,6 +2054,9 @@
         const remote = snap.val() || {};
         matchHistoryMap = Object.assign({}, matchHistoryMap, remote);
         try { localStorage.setItem(MATCH_HIST_STORAGE_KEY, JSON.stringify(matchHistoryMap)); } catch (e) {}
+      });
+      reportsRef.on('value', (snap) => {
+        reportsMap = snap.val() || {};
       });
     }
 
@@ -2664,6 +2732,35 @@
       return String(queueId || '').replace(/[^a-zA-Z0-9_-]/g, '_');
     }
 
+    function getSchemaHistoryKey(obj) {
+      if (!obj || !obj.schemaCatId || !obj.schemaItemId) return '';
+      return 'sch_' + String(`${obj.schemaCatId}_${obj.schemaItemId}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+    }
+
+    function getSemanticHistoryKey(obj) {
+      if (!obj) return '';
+      const catKey = getCategoryRankingKey(obj);
+      const fmt = obj.format === 'elimination' ? 'elim' : 'cut';
+      if (fmt === 'elim') {
+        const b = normalizeEntityKey(obj.blueName || '', obj.blueUnit || '');
+        const r = normalizeEntityKey(obj.redName || '', obj.redUnit || '');
+        if (isPlaceholderParticipant(obj.blueName) && isPlaceholderParticipant(obj.redName)) return '';
+        return `sem_${catKey}_elim_${b}__${r}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 140);
+      }
+      if (isPlaceholderParticipant(obj.athleteName)) return '';
+      const a = normalizeEntityKey(obj.athleteName || '', obj.athleteUnit || '');
+      return `sem_${catKey}_cut_${a}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 140);
+    }
+
+    function getAllHistoryKeysForObj(obj) {
+      const keys = [];
+      const add = (k) => { if (k && !keys.includes(k)) keys.push(k); };
+      if (obj && obj.queueId) add(getSafeQueueKey(obj.queueId));
+      add(getSchemaHistoryKey(obj));
+      add(getSemanticHistoryKey(obj));
+      return keys;
+    }
+
     function getSlotKeyForState(st = curState) {
       const dual = isDualActive(st);
       const side = dual ? 'both' : (st.activeSide || (st.format === 'elimination' ? 'blue' : 'single'));
@@ -2765,6 +2862,7 @@
           const rSyn = buildSyntheticBreakdown(rj ? rj.accuracy : 0, rj ? rj.presentation : 0, poomsaeType);
           out[id] = {
             judgeId: id,
+            judgeName: (bj && bj.judgeName) || (rj && rj.judgeName) || judgeNamesMap[id] || '',
             submitted: true,
             dual: true,
             poomsaeType: poomsaeType,
@@ -2793,6 +2891,7 @@
             const syn = buildSyntheticBreakdown(j.accuracy, j.presentation, poomsaeType);
             out[j.judgeId] = {
               judgeId: j.judgeId,
+              judgeName: j.judgeName || judgeNamesMap[j.judgeId] || '',
               submitted: true,
               dual: false,
               poomsaeType: poomsaeType,
@@ -2809,17 +2908,178 @@
       return out;
     }
 
+    function buildFallbackHistoryFromReportsOrRankings(item) {
+      if (!item) return null;
+      const isElim = item.format === 'elimination';
+      const pType = item.poomsaeType === 'freestyle' ? 'freestyle' : 'recognized';
+      let pMode = 'single';
+      if (isElim) {
+        if (item.performMode === 'single') pMode = 'single';
+        else if (isPairOrTeamDivision(item) && !item.forceDual) pMode = 'single';
+        else pMode = 'dual';
+      }
+
+      // 1. Thử khôi phục đầy đủ điểm từng trọng tài từ nhánh poomsae/reports
+      if (item.schemaCatId && item.schemaItemId) {
+        const rKey = `p_${item.schemaCatId}_${item.schemaItemId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const rep = reportsMap && reportsMap[rKey];
+        if (rep) {
+          const results = {};
+          const slots = {};
+          const dual = isElim && pMode === 'dual';
+          if (isElim) {
+            if (rep.blueP1) results.blue_p1 = rep.blueP1;
+            if (rep.blueP2) results.blue_p2 = rep.blueP2;
+            if (rep.redP1) results.red_p1 = rep.redP1;
+            if (rep.redP2) results.red_p2 = rep.redP2;
+            if (dual) {
+              [1, 2].forEach(pn => {
+                const subs = reconstructSubsFromCalc(true, rep.poomsaeType || pType, pn, 'both', results);
+                if (Object.keys(subs).length) {
+                  slots[`both_p${pn}`] = {
+                    sessionKey: 'sess_rep_' + rKey + '_p' + pn,
+                    submissions: subs,
+                    blueDeduction: Number(results[`blue_p${pn}`] && results[`blue_p${pn}`].deduction) || 0,
+                    redDeduction: Number(results[`red_p${pn}`] && results[`red_p${pn}`].deduction) || 0,
+                    deduction: 0,
+                    savedAt: rep.syncedAt || Date.now()
+                  };
+                }
+              });
+            } else {
+              ['blue', 'red'].forEach(sd => {
+                [1, 2].forEach(pn => {
+                  const subs = reconstructSubsFromCalc(false, rep.poomsaeType || pType, pn, sd, results);
+                  if (Object.keys(subs).length) {
+                    slots[`${sd}_p${pn}`] = {
+                      sessionKey: 'sess_rep_' + rKey + '_' + sd + '_p' + pn,
+                      submissions: subs,
+                      deduction: Number(results[`${sd}_p${pn}`] && results[`${sd}_p${pn}`].deduction) || 0,
+                      blueDeduction: 0, redDeduction: 0,
+                      savedAt: rep.syncedAt || Date.now()
+                    };
+                  }
+                });
+              });
+            }
+          } else {
+            if (rep.p1) results.single_p1 = rep.p1;
+            if (rep.p2) results.single_p2 = rep.p2;
+            [1, 2].forEach(pn => {
+              const subs = reconstructSubsFromCalc(false, rep.poomsaeType || pType, pn, 'single', results);
+              if (Object.keys(subs).length) {
+                slots[`single_p${pn}`] = {
+                  sessionKey: 'sess_rep_' + rKey + '_p' + pn,
+                  submissions: subs,
+                  deduction: Number(results[`single_p${pn}`] && results[`single_p${pn}`].deduction) || 0,
+                  blueDeduction: 0, redDeduction: 0,
+                  savedAt: rep.syncedAt || Date.now()
+                };
+              }
+            });
+          }
+          const slotKeys = Object.keys(slots);
+          if (slotKeys.length > 0) {
+            const lastKey = slotKeys[slotKeys.length - 1];
+            const m = lastKey.match(/^(both|blue|red|single)_p([12])$/);
+            return {
+              queueId: item.queueId || '',
+              poomsaeType: rep.poomsaeType || pType,
+              format: isElim ? 'elimination' : 'cutoff',
+              performMode: pMode,
+              poomsaeCount: (rep.p2 || rep.blueP2 || rep.redP2) ? 2 : 1,
+              poomsae1: item.poomsae1 || '',
+              poomsae2: item.poomsae2 || '',
+              results: results,
+              slots: slots,
+              lastSlotKey: lastKey,
+              lastActiveSide: m ? m[1] : (isElim ? (dual ? 'both' : 'blue') : 'single'),
+              lastActivePoomsae: m ? Number(m[2]) : 1
+            };
+          }
+        }
+      }
+
+      // 2. Fallback cho dữ liệu cũ 1 trọng tài đã lưu trong Bảng Xếp Hạng (category_rankings)
+      if (!isElim && Number(curState.judgeCount) === 1 && !isPlaceholderParticipant(item.athleteName)) {
+        const catKey = getCategoryRankingKey(item);
+        const catObj = categoryRankingsMap[catKey];
+        if (catObj) {
+          const eKey = getCutoffEntryKey(item);
+          const normKey = normalizeEntityKey(item.athleteName || '', item.athleteUnit || '');
+          const rec = catObj[eKey] || Object.values(catObj).find(r => r && normalizeEntityKey(r.name, r.unit || '') === normKey);
+          if (rec && rec.accuracyAvg != null && rec.presentation != null) {
+            const acc = Number(Number(rec.accuracyAvg).toFixed(1));
+            const pres = Number(Number(rec.presentation).toFixed(1));
+            const syn = buildSyntheticBreakdown(acc, pres, pType);
+            const r1Sub = {
+              judgeId: 'R1',
+              judgeName: judgeNamesMap['R1'] || '',
+              submitted: true,
+              dual: false,
+              poomsaeType: pType,
+              accuracy: acc,
+              presentation: pres,
+              total: Number((acc + pres).toFixed(1)),
+              breakdown: syn.breakdown,
+              dedCounts: syn.dedCounts,
+              updatedAt: rec.updatedAt || Date.now()
+            };
+            const calc = computePoomsaeScore({ R1: r1Sub }, ['R1'], 0);
+            return {
+              queueId: item.queueId || '',
+              poomsaeType: pType,
+              format: 'cutoff',
+              performMode: 'single',
+              poomsaeCount: Number(item.poomsaeCount) >= 2 ? 2 : 1,
+              poomsae1: item.poomsae1 || '',
+              poomsae2: item.poomsae2 || '',
+              results: { single_p1: calc, single_final: aggregateTwoPoomsae(calc, null) },
+              slots: {
+                single_p1: {
+                  sessionKey: 'sess_rk_' + eKey,
+                  submissions: { R1: r1Sub },
+                  deduction: 0, blueDeduction: 0, redDeduction: 0,
+                  savedAt: rec.updatedAt || Date.now()
+                }
+              },
+              lastSlotKey: 'single_p1',
+              lastActiveSide: 'single',
+              lastActivePoomsae: 1
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    function findSavedHistoryForItem(item) {
+      if (!item) return null;
+      const keys = getAllHistoryKeysForObj(item);
+      for (let i = 0; i < keys.length; i++) {
+        const h = matchHistoryMap[keys[i]];
+        if (h && h.slots && Object.keys(h.slots).length > 0) return h;
+      }
+      return buildFallbackHistoryFromReportsOrRankings(item);
+    }
+
     function saveMatchHistorySnapshot(stateObj, subsObj) {
-      if (isTvMode || !stateObj || !stateObj.queueId) return;
-      const safeQ = getSafeQueueKey(stateObj.queueId);
+      if (isTvMode || !stateObj) return;
+      const keys = getAllHistoryKeysForObj(stateObj);
+      if (!keys.length) return;
+      const primaryKey = keys[0];
       const slotKey = getSlotKeyForState(stateObj);
-      const prev = matchHistoryMap[safeQ] ? deepClonePlain(matchHistoryMap[safeQ]) : { slots: {} };
+      const existing = findSavedHistoryForItem(stateObj);
+      const prev = existing ? deepClonePlain(existing) : { slots: {} };
       if (!prev.slots) prev.slots = {};
 
       const cleanedSubs = {};
       Object.keys(subsObj || {}).forEach(jId => {
         if (subsObj[jId]) {
-          cleanedSubs[jId] = ensureSubmissionHasBreakdown(subsObj[jId], stateObj.poomsaeType);
+          const c = ensureSubmissionHasBreakdown(subsObj[jId], stateObj.poomsaeType);
+          delete c.reopenNonce;
+          c.submitted = true;
+          cleanedSubs[jId] = c;
         }
       });
 
@@ -2834,7 +3094,7 @@
         };
       }
 
-      prev.queueId = stateObj.queueId;
+      prev.queueId = stateObj.queueId || primaryKey;
       prev.poomsaeType = stateObj.poomsaeType;
       prev.format = stateObj.format;
       prev.performMode = stateObj.performMode;
@@ -2847,15 +3107,15 @@
       prev.lastActivePoomsae = stateObj.activePoomsae;
       prev.updatedAt = Date.now();
 
-      matchHistoryMap[safeQ] = prev;
+      keys.forEach(k => {
+        matchHistoryMap[k] = deepClonePlain(prev);
+        matchHistoryRef.child(k).set(prev).catch(() => {});
+      });
       try { localStorage.setItem(MATCH_HIST_STORAGE_KEY, JSON.stringify(matchHistoryMap)); } catch (e) {}
-      matchHistoryRef.child(safeQ).set(prev).catch(() => {});
     }
 
     function getSavedSlotForCurrentMatch(side, pNum, st = curState) {
-      if (!st || !st.queueId) return null;
-      const safeQ = getSafeQueueKey(st.queueId);
-      const hist = matchHistoryMap[safeQ];
+      const hist = findSavedHistoryForItem(st);
       if (!hist || !hist.slots) return null;
       const dual = isDualActive(st);
       const slotKey = `${dual ? 'both' : side}_p${pNum}`;
@@ -2866,8 +3126,8 @@
       stopTimerInterval();
       cancelAutoAdvanceTimer(false);
       const qId = item.queueId || ('manual_' + Date.now());
-      const safeQ = getSafeQueueKey(qId);
-      const savedHist = matchHistoryMap[safeQ] || null;
+      const itemWithId = Object.assign({}, item, { queueId: qId });
+      const savedHist = findSavedHistoryForItem(itemWithId);
 
       const isElim = item.format === 'elimination';
       let pMode = 'single';
@@ -2911,6 +3171,18 @@
         ? (activeSide === 'red' ? (item.redUnit || '') : (item.blueUnit || ''))
         : (item.athleteUnit || '');
 
+      let subsCopy = null;
+      if (hasRestoredSubs) {
+        subsCopy = {};
+        Object.keys(restoredSlot.submissions).forEach(jId => {
+          if (!restoredSlot.submissions[jId]) return;
+          const prepared = ensureSubmissionHasBreakdown(restoredSlot.submissions[jId], pType);
+          prepared.submitted = true;
+          delete prepared.reopenNonce;
+          subsCopy[jId] = prepared;
+        });
+      }
+
       const baseNext = {
         sessionKey: newSess,
         queueId: qId,
@@ -2949,28 +3221,22 @@
         publishedToSchema: !!hasRestoredSubs,
         drawData: null,
         autoNext: null,
-        editNonce: 0
+        editNonce: 0,
+        editSubmissions: subsCopy
       };
       // Giữ lại bảng xếp hạng đã nhớ của nội dung này khi chuyển sang VĐV tiếp theo
       if (!isElim) {
         baseNext.rankings = getCategoryStandings(baseNext, hasRestoredSubs ? getCutoffEntryKey(baseNext) : '__none__').all;
       }
 
-      if (hasRestoredSubs) {
-        const subsCopy = deepClonePlain(restoredSlot.submissions);
-        Object.keys(subsCopy).forEach(jId => {
-          if (subsCopy[jId]) subsCopy[jId].submitted = true;
-        });
-        if (!isTvMode) {
-          judgesRef.set({ [newSess]: subsCopy }).catch(() => {});
-        }
+      if (hasRestoredSubs && subsCopy) {
         attachJudgesSessionListener(newSess, subsCopy);
+        writeJudgesThenPushState(newSess, subsCopy, baseNext);
       } else {
-        if (clearOldJudges && !isTvMode) judgesRef.remove().catch(() => {});
         attachJudgesSessionListener(newSess, {});
+        pushStateUpdate(baseNext);
       }
 
-      pushStateUpdate(baseNext);
       renderQueueSidebar();
       renderSidebarRankingList();
     }
@@ -2983,6 +3249,10 @@
       }
       const pcSel = document.getElementById('deskPoomCountSel');
       if (pcSel) pcSel.value = String(curState.poomsaeCount >= 2 ? 2 : 1);
+      const cEl = document.getElementById('courtChiefRefInput');
+      const sEl = document.getElementById('courtSecretaryInput');
+      if (cEl) cEl.value = courtOfficials.chiefReferee || '';
+      if (sEl) sEl.value = courtOfficials.secretary || '';
       document.getElementById('courtSettingsModal').style.display = 'flex';
     }
 
@@ -3103,16 +3373,19 @@
       const name = side === 'blue' ? curState.blueName : curState.redName;
       const unit = side === 'blue' ? curState.blueUnit : curState.redUnit;
 
+      let subsCopy = null;
       if (hasSaved) {
-        const subsCopy = deepClonePlain(savedSlot.submissions);
-        Object.keys(subsCopy).forEach(jId => { if (subsCopy[jId]) subsCopy[jId].submitted = true; });
-        if (!isTvMode) judgesRef.set({ [newSess]: subsCopy }).catch(() => {});
-        attachJudgesSessionListener(newSess, subsCopy);
-      } else {
-        attachJudgesSessionListener(newSess, {});
+        subsCopy = {};
+        Object.keys(savedSlot.submissions).forEach(jId => {
+          if (!savedSlot.submissions[jId]) return;
+          const prepared = ensureSubmissionHasBreakdown(savedSlot.submissions[jId], curState.poomsaeType);
+          prepared.submitted = true;
+          delete prepared.reopenNonce;
+          subsCopy[jId] = prepared;
+        });
       }
 
-      pushStateUpdate({
+      const patch = {
         sessionKey: newSess,
         activeSide: side,
         activePoomsae: poomNum,
@@ -3124,8 +3397,18 @@
         isRest: false,
         deduction: hasSaved ? (Number(savedSlot.deduction) || 0) : 0,
         autoNext: null,
+        editNonce: 0,
+        editSubmissions: subsCopy,
         timerUpdatedAt: Date.now()
-      });
+      };
+
+      if (hasSaved && subsCopy) {
+        attachJudgesSessionListener(newSess, subsCopy);
+        writeJudgesThenPushState(newSess, subsCopy, patch);
+      } else {
+        attachJudgesSessionListener(newSess, {});
+        pushStateUpdate(patch);
+      }
     }
 
     function switchActivePoomsae(pNum) {
@@ -3141,16 +3424,19 @@
       const hasSaved = !!(savedSlot && savedSlot.submissions && Object.keys(savedSlot.submissions).length > 0);
       const newSess = hasSaved ? (savedSlot.sessionKey || ('sess_' + Date.now())) : ('sess_' + Date.now());
 
+      let subsCopy = null;
       if (hasSaved) {
-        const subsCopy = deepClonePlain(savedSlot.submissions);
-        Object.keys(subsCopy).forEach(jId => { if (subsCopy[jId]) subsCopy[jId].submitted = true; });
-        if (!isTvMode) judgesRef.set({ [newSess]: subsCopy }).catch(() => {});
-        attachJudgesSessionListener(newSess, subsCopy);
-      } else {
-        attachJudgesSessionListener(newSess, {});
+        subsCopy = {};
+        Object.keys(savedSlot.submissions).forEach(jId => {
+          if (!savedSlot.submissions[jId]) return;
+          const prepared = ensureSubmissionHasBreakdown(savedSlot.submissions[jId], curState.poomsaeType);
+          prepared.submitted = true;
+          delete prepared.reopenNonce;
+          subsCopy[jId] = prepared;
+        });
       }
 
-      pushStateUpdate({
+      const patch = {
         sessionKey: newSess,
         activePoomsae: pNum,
         stage: hasSaved ? 'revealed' : 'standby',
@@ -3161,8 +3447,18 @@
         blueDeduction: hasSaved ? (Number(savedSlot.blueDeduction) || 0) : 0,
         redDeduction: hasSaved ? (Number(savedSlot.redDeduction) || 0) : 0,
         autoNext: null,
+        editNonce: 0,
+        editSubmissions: subsCopy,
         timerUpdatedAt: Date.now()
-      });
+      };
+
+      if (hasSaved && subsCopy) {
+        attachJudgesSessionListener(newSess, subsCopy);
+        writeJudgesThenPushState(newSess, subsCopy, patch);
+      } else {
+        attachJudgesSessionListener(newSess, {});
+        pushStateUpdate(patch);
+      }
     }
 
     function changeDeduction(target, delta) {
@@ -3265,42 +3561,55 @@
       const side = dual ? 'both' : curState.activeSide;
       const savedSlot = getSavedSlotForCurrentMatch(side, pNum, curState);
 
-      // Ưu tiên lấy phiếu chấm hiện có -> lịch sử lưu của trận/bài -> khôi phục từ results
-      let baseSubs = {};
-      if (currentJudgeSubmissions && Object.keys(currentJudgeSubmissions).length > 0) {
-        baseSubs = deepClonePlain(currentJudgeSubmissions);
-      } else if (savedSlot && savedSlot.submissions && Object.keys(savedSlot.submissions).length > 0) {
-        baseSubs = deepClonePlain(savedSlot.submissions);
-      } else {
-        baseSubs = reconstructSubsFromCalc(dual, curState.poomsaeType, pNum, curState.activeSide, curState.results);
+      // Gom đầy đủ điểm cũ của TỪNG trọng tài (ưu tiên từ thấp đến cao để không mất điểm của bất kỳ trọng tài nào)
+      const mergedSubs = {};
+      const fromCalc = reconstructSubsFromCalc(dual, curState.poomsaeType, pNum, curState.activeSide, curState.results);
+      Object.assign(mergedSubs, fromCalc);
+      if (savedSlot && savedSlot.submissions) {
+        Object.keys(savedSlot.submissions).forEach(jId => {
+          if (savedSlot.submissions[jId]) mergedSubs[jId] = deepClonePlain(savedSlot.submissions[jId]);
+        });
+      }
+      if (curState.editSubmissions && typeof curState.editSubmissions === 'object') {
+        Object.keys(curState.editSubmissions).forEach(jId => {
+          if (curState.editSubmissions[jId] && !mergedSubs[jId]) {
+            mergedSubs[jId] = deepClonePlain(curState.editSubmissions[jId]);
+          }
+        });
+      }
+      if (currentJudgeSubmissions && typeof currentJudgeSubmissions === 'object') {
+        Object.keys(currentJudgeSubmissions).forEach(jId => {
+          if (currentJudgeSubmissions[jId]) mergedSubs[jId] = deepClonePlain(currentJudgeSubmissions[jId]);
+        });
       }
 
       const reopenNonce = Date.now();
       const reopenedMap = {};
-      Object.keys(baseSubs).forEach(jId => {
-        if (!baseSubs[jId]) return;
-        const prepared = ensureSubmissionHasBreakdown(baseSubs[jId], curState.poomsaeType);
+      Object.keys(mergedSubs).forEach(jId => {
+        if (!mergedSubs[jId]) return;
+        const prepared = ensureSubmissionHasBreakdown(mergedSubs[jId], curState.poomsaeType);
         prepared.submitted = false;
         prepared.reopenNonce = reopenNonce;
         reopenedMap[jId] = prepared;
       });
 
       currentJudgeSubmissions = reopenedMap;
-      if (!isTvMode) {
-        if (Object.keys(reopenedMap).length > 0) {
-          judgesRef.child(curState.sessionKey).set(reopenedMap).catch(() => {});
-        } else {
-          judgesRef.child(curState.sessionKey).remove().catch(() => {});
-        }
-      }
-
-      pushStateUpdate({
+      const hasAny = Object.keys(reopenedMap).length > 0;
+      const patch = {
         stage: 'scoring',
         timerRunning: false,
         isRest: false,
         editNonce: reopenNonce,
+        editSubmissions: hasAny ? reopenedMap : null,
         autoNext: null
-      });
+      };
+
+      if (hasAny) {
+        writeJudgesThenPushState(curState.sessionKey, reopenedMap, patch);
+      } else {
+        if (!isTvMode) judgesRef.child(curState.sessionKey).remove().catch(() => {});
+        pushStateUpdate(patch);
+      }
     }
 
     function resetCurrentJudgesScores() {
@@ -3308,7 +3617,7 @@
       cancelAutoAdvanceTimer(false);
       judgesRef.child(curState.sessionKey).remove();
       currentJudgeSubmissions = {};
-      pushStateUpdate({ stage: 'scoring', deduction: 0, blueDeduction: 0, redDeduction: 0, autoNext: null });
+      pushStateUpdate({ stage: 'scoring', deduction: 0, blueDeduction: 0, redDeduction: 0, autoNext: null, editNonce: 0, editSubmissions: null });
     }
 
     function syncElimReportToSchema(blueAgg, redAgg, winInfo, res) {
@@ -3387,6 +3696,8 @@
         stage: 'revealed',
         results: newResults,
         autoNext: null,
+        editNonce: 0,
+        editSubmissions: null,
         timerUpdatedAt: Date.now()
       };
 
@@ -4386,7 +4697,9 @@
         const isOn = !!judgeOnlineMap[id];
         // Đỏ: Chưa kết nối | Vàng: Đã kết nối / đang chấm | Xanh lá cây: Đã gửi điểm
         const stateCls = isSub ? 'j-state-submitted' : (isOn ? 'j-state-scoring' : 'j-state-offline');
-        const tip = isSub ? `${id}: Đã gửi điểm` : (isOn ? `${id}: Đang chấm điểm` : `${id}: Chưa kết nối`);
+        const jName = (sub && sub.judgeName) || judgeNamesMap[id] || '';
+        const idLbl = jName ? `${id} | ${jName}` : id;
+        const tip = isSub ? `${idLbl}: Đã gửi điểm` : (isOn ? `${idLbl}: Đang chấm điểm` : `${idLbl}: Chưa kết nối`);
         return `<span class="judge-mini-chip ${stateCls}" title="${escapeHtml(tip)}">${id}</span>`;
       }).join('');
       document.getElementById('deskSubCount').textContent = `${subDone}/${judgeIds.length}`;
@@ -4406,7 +4719,10 @@
         return `
           <h4 style="margin:12px 0 4px 0;">${escapeHtml(title)} — Điểm cuối: <b>${calc.finalScore.toFixed(3)}</b> (${accLbl}: ${calc.accuracyAvg.toFixed(3)} | ${presLbl}: ${calc.presentationAvg.toFixed(3)} | Phạt: -${(calc.deduction || 0).toFixed(3)})</h4>
           <table class="pr-tbl">
-            <thead><tr><th>Giám định</th>${calc.judges.map(j => `<th>${j.judgeId}</th>`).join('')}</tr></thead>
+            <thead><tr><th>Giám định</th>${calc.judges.map(j => {
+              const jn = (j.judgeName || judgeNamesMap[j.judgeId] || '').trim();
+              return `<th>${escapeHtml(j.judgeId)}${jn ? `<div style="font-size:10px; font-weight:normal; margin-top:2px;">${escapeHtml(jn)}</div>` : ''}</th>`;
+            }).join('')}</tr></thead>
             <tbody>
               <tr><td><b>${accLbl}</b></td>${calc.judges.map(j => `<td style="${j.accDropped ? 'text-decoration:line-through;color:#888;' : 'font-weight:bold;'}">${j.accuracy != null ? j.accuracy.toFixed(1) : '-'}</td>`).join('')}</tr>
               <tr><td><b>${presLbl}</b></td>${calc.judges.map(j => `<td style="${j.presDropped ? 'text-decoration:line-through;color:#888;' : 'font-weight:bold;'}">${j.presentation != null ? j.presentation.toFixed(1) : '-'}</td>`).join('')}</tr>
@@ -4434,8 +4750,8 @@
         </div>
         ${blocks || '<p style="text-align:center;font-style:italic;">Chưa có dữ liệu điểm đã công bố.</p>'}
         <div style="margin-top:30px; display:flex; justify-content:space-around; text-align:center; font-size:12px;">
-          <div><b>TRỌNG TÀI CHÍNH</b><br><i style="font-size:11px;">(Ký, ghi rõ họ tên)</i></div>
-          <div><b>THƯ KÝ BÀN</b><br><i style="font-size:11px;">(Ký, ghi rõ họ tên)</i></div>
+          <div><b>TRỌNG TÀI CHÍNH</b><br><i style="font-size:11px;">(Ký, ghi rõ họ tên)</i>${courtOfficials.chiefReferee ? `<div style="margin-top:46px; font-weight:bold;">${escapeHtml(courtOfficials.chiefReferee)}</div>` : ''}</div>
+          <div><b>THƯ KÝ BÀN</b><br><i style="font-size:11px;">(Ký, ghi rõ họ tên)</i>${courtOfficials.secretary ? `<div style="margin-top:46px; font-weight:bold;">${escapeHtml(courtOfficials.secretary)}</div>` : ''}</div>
           <div><b>TỔNG TRỌNG TÀI</b><br><i style="font-size:11px;">(Ký, ghi rõ họ tên)</i></div>
         </div>`;
       window.print();
