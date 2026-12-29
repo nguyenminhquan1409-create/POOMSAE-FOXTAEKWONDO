@@ -44,6 +44,24 @@
       background: #42101a; border-color: #ef4444; color: #fca5a5;
       opacity: 0.6; pointer-events: none;
     }
+    .setup-name-box {
+      width: 100%; max-width: 560px;
+      display: flex; flex-direction: column; gap: 6px;
+      background: #0b162d; border: 1.5px solid #2b4c84; border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .setup-name-lbl {
+      font-size: 0.78rem; color: #ffea00; font-weight: 900; letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .setup-name-input {
+      width: 100%; background: #040914; color: #ffffff;
+      border: 1.5px solid #3b5e9a; border-radius: 8px;
+      padding: 10px 12px; font-size: 1rem; font-weight: 900;
+      font-family: 'RobotoNumbers', Verdana, sans-serif; outline: none;
+      user-select: text; -webkit-user-select: text;
+    }
+    .setup-name-input:focus { border-color: #ffea00; }
 
     /* ================= KHUNG CHẤM ĐIỂM CHÍNH (CỐ ĐỊNH TỈ LỆ — TỰ SCALE ĐỒNG ĐỀU KHÔNG BAO GIỜ CHỒNG HAY MẤT CHỮ) ================= */
     #padScreen {
@@ -224,8 +242,18 @@
       text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;
     }
     .tb-judge-tag {
-      font-size: 13px; color: #ff4d6d; font-weight: 900; line-height: 1.1; margin-top: 1px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      max-width: 312px;
+      font-size: 13px; color: #ff4d6d; font-weight: 900; line-height: 1.15; margin-top: 1px;
+      white-space: nowrap; overflow: hidden; cursor: pointer;
     }
+    .tb-judge-tag .tb-j-code { color: #ff4d6d; flex-shrink: 0; }
+    .tb-judge-tag .tb-j-sep { color: rgba(255, 255, 255, 0.55); font-weight: 700; flex-shrink: 0; }
+    .tb-judge-tag .tb-j-name {
+      color: #ffffff; font-weight: 900;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tb-judge-tag .tb-j-name.is-empty { color: rgba(255, 255, 255, 0.7); font-style: italic; }
 
     /* ================= VÙNG CHẤM ĐIỂM LƯỚI 2 HÀNG × 3 CỘT (CỐ ĐỊNH PIXEL TRONG CANVAS 540px) ================= */
     .pad-stage {
@@ -709,7 +737,7 @@
       border-color: #00e676; color: #00e676; opacity: 0.72; pointer-events: none;
     }
 
-    /* Hàng 3 nút đều nhau: ⇄ ĐỔI BÊN | ↺ ĐẶT LẠI | ĐỔI TT (mỗi nút rộng 142px = -10%, cao 38px = +10%) */
+    /* Hàng 3 nút đều nhau: ⇄ ĐỔI BÊN | ↺ ĐẶT LẠI | ĐỔI TT (tăng độ cao +13px = đúng 4×5% độ cao giảm của 4 tiêu chí -> 51px, đồng thời kéo SEND & 3 nút lên đúng 13px) */
     .sub-actions-row {
       display: flex;
       align-items: center;
@@ -719,7 +747,7 @@
     .btn-sub-action {
       position: relative;
       width: 142px;
-      height: 38px;
+      height: 51px;
       padding: 0 8px;
       border-radius: 999px;
       font-family: 'RobotoNumbers', Verdana, sans-serif;
@@ -799,7 +827,8 @@
     .pad-canvas.is-portrait .pill-unit.single-pill.pill-01 { height: 86px; width: 88%; flex: none; }
     .pad-canvas.is-portrait .send-row { grid-column: 1 / -1; grid-row: 3; margin-bottom: 6px; }
     .pad-canvas.is-portrait .btn-send-pill { width: 300px; height: 56px; font-size: 28px; }
-    .pad-canvas.is-portrait .btn-sub-action { width: 134px; height: 36px; font-size: 14px; }
+    .pad-canvas.is-portrait .btn-sub-action { width: 134px; height: 48px; font-size: 14px; }
+    .pad-canvas.is-portrait .tb-judge-tag { max-width: 100px; font-size: 11px; gap: 3px; }
 
     /* MODAL XÁC NHẬN (SEND / ĐỔI TT / ĐẶT LẠI) & LỚP PHỦ ĐÃ NỘP ĐIỂM */
     .pad-locked-banner {
@@ -843,6 +872,10 @@
     <div style="font-size:2.4rem;">🥋</div>
     <h2 style="margin:0; color:#ffea00; text-align:center; font-size:1.25rem; letter-spacing:0.4px;">CHỌN VỊ TRÍ TRỌNG TÀI QUYỀN</h2>
     <div id="setupCourtInfo" style="font-size:0.85rem; color:#94a3b8; text-align:center;">Đang kết nối bảng điểm sân đấu...</div>
+    <div class="setup-name-box">
+      <label for="judgeNameInput" class="setup-name-lbl">Họ tên Trọng tài (hiện trên màn hình &amp; biên bản)</label>
+      <input type="text" id="judgeNameInput" class="setup-name-input" placeholder="Nhập họ tên trọng tài..." maxlength="40" autocomplete="name" oninput="onJudgeNameInputChange()">
+    </div>
     <div id="judgePickGrid" class="setup-grid"></div>
   </div>
 
@@ -866,7 +899,7 @@
           <div class="tb-center">
             <div id="tbTimer" class="tb-timer">1:30</div>
             <div id="tbPoomsae" class="tb-poomsae">TAEGEUK 4</div>
-            <div id="tbJudgeId" class="tb-judge-tag">R1</div>
+            <div id="tbJudgeId" class="tb-judge-tag" onclick="editMyJudgeName()" title="Bấm để sửa tên trọng tài">R1</div>
           </div>
           <div id="tbRightTotal" class="tb-total-col"></div>
           <div id="tbRightInfo" class="tb-ath-col tb-ath-col-right"></div>
@@ -945,12 +978,20 @@
     const currentRef = poomsaeRoot.child('current');
     const judgesRef = poomsaeRoot.child('judges');
     const judgeStatusRef = poomsaeRoot.child('judge_status');
+    const judgeNamesRef = poomsaeRoot.child('judge_names');
     const judgePwRef = poomsaeRoot.child('judge_password');
 
     const urlParams = new URLSearchParams(window.location.search);
     const urlAutoPw = (urlParams.get('pw') || '').trim();
+    const urlAutoName = (urlParams.get('name') || '').trim();
 
+    const JUDGE_NAME_STORAGE_KEY = 'fox_tkd_poomsae_judge_name_v1';
     let myJudgeId = '';
+    let myJudgeName = urlAutoName || '';
+    if (!myJudgeName) {
+      try { myJudgeName = (localStorage.getItem(JUDGE_NAME_STORAGE_KEY) || '').trim(); } catch (e) {}
+    }
+    let onlineJudgeNames = {};
     let boardState = {
       sessionKey: '', poomsaeType: 'recognized', format: 'elimination', performMode: 'dual',
       judgeCount: 5, orderNum: '1', categoryTitle: '', roundLabel: 'Chung kết',
@@ -1055,6 +1096,7 @@
       const firstKey = getActiveCriteria()[0].key;
       selectedKey = { single: firstKey, blue: firstKey, red: firstKey };
       isSubmitted = false;
+      lastHydratedToken = '';
       closeConfirmModal();
       updateSubmittedOverlay();
     }
@@ -1200,6 +1242,75 @@
       el.classList.toggle('timer-red', localTimerSec <= 0);
     }
 
+    /* ================= KHÔI PHỤC ĐIỂM CŨ TRÊN TAY BẤM KHI THƯ KÝ BẤM "MỞ SỬA" ================= */
+    let lastHydratedToken = '';
+
+    function hydrateSideScoresFromObj(sideKey, sideObj) {
+      if (!sideObj) return;
+      const crits = getActiveCriteria();
+      const clamp1 = (v, mn, mx) => Math.max(mn, Math.min(mx, Number(Number(v).toFixed(1))));
+
+      if (sideObj.breakdown && typeof sideObj.breakdown === 'object') {
+        crits.forEach(c => {
+          const rawV = sideObj.breakdown[c.key];
+          const val = (rawV !== undefined && rawV !== null && !isNaN(Number(rawV)))
+            ? clamp1(rawV, c.min, c.max)
+            : c.max;
+          scores[sideKey][c.key] = val;
+
+          const savedCnt = sideObj.dedCounts && sideObj.dedCounts[c.key];
+          if (savedCnt && typeof savedCnt === 'object') {
+            dedCounts[sideKey][c.key] = {
+              c03: Math.max(0, Number(savedCnt.c03) || 0),
+              c01: Math.max(0, Number(savedCnt.c01) || 0)
+            };
+          } else {
+            const diff = Math.max(0, Math.round((c.max - val) * 10));
+            dedCounts[sideKey][c.key] = { c03: Math.floor(diff / 3), c01: diff % 3 };
+          }
+        });
+        return;
+      }
+
+      // Fallback nếu dữ liệu cũ chỉ có accuracy + presentation (chưa lưu breakdown)
+      const fillGroup = (groupName, targetSum) => {
+        const gCrits = crits.filter(c => c.group === groupName);
+        if (!gCrits.length) return;
+        const maxSum = gCrits.reduce((s, c) => s + c.max, 0);
+        const minSum = gCrits.reduce((s, c) => s + c.min, 0);
+        const tgt = clamp1(targetSum, minSum, maxSum);
+        let remDed = Math.max(0, Math.round((maxSum - tgt) * 10));
+        const vals = gCrits.map(c => Math.round(c.max * 10));
+        const mins = gCrits.map(c => Math.round(c.min * 10));
+        let idx = 0, guard = 0;
+        while (remDed > 0 && guard < 400) {
+          if (vals[idx] > mins[idx]) { vals[idx]--; remDed--; }
+          idx = (idx + 1) % gCrits.length;
+          guard++;
+        }
+        gCrits.forEach((c, i) => {
+          const v = Number((vals[i] / 10).toFixed(1));
+          scores[sideKey][c.key] = v;
+          const diff = Math.max(0, Math.round((c.max - v) * 10));
+          dedCounts[sideKey][c.key] = { c03: Math.floor(diff / 3), c01: diff % 3 };
+        });
+      };
+      if (sideObj.accuracy != null) fillGroup('acc', sideObj.accuracy);
+      if (sideObj.presentation != null) fillGroup('pres', sideObj.presentation);
+    }
+
+    function hydratePadFromSubmission(val) {
+      if (!val || typeof val !== 'object') return;
+      const dual = isDualBoardMode();
+      if (dual && (val.dual || val.blue || val.red)) {
+        if (val.blue) hydrateSideScoresFromObj('blue', val.blue);
+        if (val.red) hydrateSideScoresFromObj('red', val.red);
+      } else if (!dual) {
+        const src = (val.accuracy != null || val.breakdown) ? val : (val.blue || val.red || null);
+        if (src) hydrateSideScoresFromObj('single', src);
+      }
+    }
+
     /* ================= LẮNG NGHE FIREBASE ================= */
     let mySubRef = null;
     function attachMySubmissionWatcher(sessKey) {
@@ -1214,10 +1325,26 @@
             updateSubmittedOverlay();
             updatePadDisplay();
           }
-        } else {
-          isSubmitted = !!val.submitted;
-          updateSubmittedOverlay();
+          return;
         }
+
+        const token = `${sessKey}__${val.reopenNonce || 0}`;
+        const prevSubmitted = isSubmitted;
+        const shouldHydrate = (token !== lastHydratedToken);
+
+        if (shouldHydrate) {
+          hydratePadFromSubmission(val);
+          lastHydratedToken = token;
+        }
+
+        isSubmitted = !!val.submitted;
+        if (!isSubmitted && (shouldHydrate || prevSubmitted)) {
+          closeConfirmModal();
+          if (val.reopenNonce) vibrateTap([35, 45, 35]);
+        }
+
+        ensurePadStructure();
+        updatePadDisplay();
       });
     }
 
@@ -1258,24 +1385,84 @@
       renderSetupButtons();
     });
 
+    judgeNamesRef.on('value', (snap) => {
+      onlineJudgeNames = snap.val() || {};
+      renderSetupButtons();
+    });
+
+    function onJudgeNameInputChange() {
+      const inp = document.getElementById('judgeNameInput');
+      myJudgeName = inp ? inp.value.trim() : '';
+      try { localStorage.setItem(JUDGE_NAME_STORAGE_KEY, myJudgeName); } catch (e) {}
+    }
+
+    function renderJudgeHeaderTag() {
+      const el = document.getElementById('tbJudgeId');
+      if (!el) return;
+      const nameTxt = (myJudgeName || '').trim();
+      el.innerHTML =
+        `<span class="tb-j-code">${escapeHtml(myJudgeId)}</span>` +
+        `<span class="tb-j-sep">|</span>` +
+        `<span class="tb-j-name ${nameTxt ? '' : 'is-empty'}">${escapeHtml(nameTxt || 'Tên trọng tài')}</span>`;
+    }
+
+    function editMyJudgeName() {
+      if (!myJudgeId) return;
+      vibrateTap(25);
+      const next = prompt(`Nhập họ tên Trọng tài (${myJudgeId}):`, myJudgeName || '');
+      if (next === null) return;
+      myJudgeName = next.trim();
+      const inp = document.getElementById('judgeNameInput');
+      if (inp) inp.value = myJudgeName;
+      try { localStorage.setItem(JUDGE_NAME_STORAGE_KEY, myJudgeName); } catch (e) {}
+      if (myJudgeName) {
+        judgeNamesRef.child(myJudgeId).set(myJudgeName).catch(() => {});
+      } else {
+        judgeNamesRef.child(myJudgeId).remove().catch(() => {});
+      }
+      renderJudgeHeaderTag();
+    }
+
     function renderSetupButtons() {
       const count = [1, 3, 5, 7].includes(Number(boardState.judgeCount)) ? Number(boardState.judgeCount) : 5;
       const typeTxt = boardState.poomsaeType === 'freestyle' ? 'Quyền Sáng tạo (6+4)' : 'Quyền Tiêu chuẩn (4+6)';
       const modeTxt = isDualBoardMode() ? 'Cá nhân (2 VĐV cùng lúc)' : 'Đôi / Đồng đội / Từng lượt';
       document.getElementById('setupCourtInfo').innerHTML = `Trọng Tài: <b style="color:#ffea00;">${count} TT</b> • <b style="color:#38bdf8;">${typeTxt}</b> • <b style="color:#00e676;">${modeTxt}</b>`;
 
+      const nameInp = document.getElementById('judgeNameInput');
+      if (nameInp && !nameInp.value && myJudgeName && document.activeElement !== nameInp) {
+        nameInp.value = myJudgeName;
+      }
+
       const grid = document.getElementById('judgePickGrid');
       let html = '';
       for (let i = 1; i <= count; i++) {
         const id = 'R' + i;
         const taken = !!onlineJudges[id] && id !== myJudgeId;
-        html += `<button class="judge-pick-btn ${taken ? 'taken' : ''}" onclick="joinAsJudge('${id}')">TRỌNG TÀI ${i} (${id})${taken ? '<div style="font-size:0.72rem;margin-top:4px;">(ĐÃ CHỌN)</div>' : ''}</button>`;
+        const takenName = (onlineJudgeNames && onlineJudgeNames[id]) ? ` • ${escapeHtml(onlineJudgeNames[id])}` : '';
+        html += `<button class="judge-pick-btn ${taken ? 'taken' : ''}" onclick="joinAsJudge('${id}')">TRỌNG TÀI ${i} (${id})${taken ? `<div style="font-size:0.72rem;margin-top:4px;">(ĐÃ CHỌN${takenName})</div>` : ''}</button>`;
       }
       grid.innerHTML = html;
     }
 
     function joinAsJudge(id) {
       vibrateTap(35);
+      const nameInp = document.getElementById('judgeNameInput');
+      let enteredName = (nameInp ? nameInp.value : myJudgeName || '').trim();
+      if (!enteredName) {
+        const asked = prompt(`Nhập họ tên Trọng tài (${id}) để ghi vào biên bản:`, '');
+        if (asked === null) return;
+        enteredName = asked.trim();
+        if (!enteredName) {
+          alert('Vui lòng nhập họ tên trọng tài trước khi vào vị trí!');
+          if (nameInp) nameInp.focus();
+          return;
+        }
+        if (nameInp) nameInp.value = enteredName;
+      }
+      myJudgeName = enteredName;
+      try { localStorage.setItem(JUDGE_NAME_STORAGE_KEY, myJudgeName); } catch (e) {}
+
       judgePwRef.once('value').then(snap => {
         const correctPw = String(snap.val() || '').trim();
         if (correctPw) {
@@ -1299,6 +1486,8 @@
           }
           myJudgeId = id;
           judgeStatusRef.child(id).onDisconnect().remove();
+          judgeNamesRef.child(id).set(myJudgeName).catch(() => {});
+          judgeNamesRef.child(id).onDisconnect().remove();
           document.getElementById('setupScreen').style.display = 'none';
           document.getElementById('padScreen').style.display = 'flex';
           fitPadCanvasToViewport();
@@ -1312,7 +1501,10 @@
     }
 
     function exitJudgeRole() {
-      if (myJudgeId) judgeStatusRef.child(myJudgeId).remove().catch(() => {});
+      if (myJudgeId) {
+        judgeStatusRef.child(myJudgeId).remove().catch(() => {});
+        judgeNamesRef.child(myJudgeId).remove().catch(() => {});
+      }
       location.reload();
     }
 
@@ -1560,7 +1752,7 @@
 
       document.getElementById('tbCategory').textContent = boardState.categoryTitle || 'THI ĐẤU QUYỀN';
       document.getElementById('tbPoomsae').textContent = `${boardState.activePoomsae || 1} - ${pName}`;
-      document.getElementById('tbJudgeId').textContent = myJudgeId;
+      renderJudgeHeaderTag();
       document.getElementById('tbRound').textContent = (boardState.roundLabel || 'CHUNG KẾT').toUpperCase();
       updateTimerText();
 
@@ -1681,17 +1873,19 @@
         const rSum = calcSideSummary('red');
         payload = {
           judgeId: myJudgeId,
+          judgeName: myJudgeName || '',
           submitted: true,
           dual: true,
           poomsaeType: boardState.poomsaeType,
-          blue: bSum,
-          red: rSum,
+          blue: Object.assign({}, bSum, { dedCounts: JSON.parse(JSON.stringify(dedCounts.blue)) }),
+          red: Object.assign({}, rSum, { dedCounts: JSON.parse(JSON.stringify(dedCounts.red)) }),
           updatedAt: firebase.database.ServerValue.TIMESTAMP
         };
       } else {
         const sSum = calcSideSummary('single');
         payload = {
           judgeId: myJudgeId,
+          judgeName: myJudgeName || '',
           submitted: true,
           dual: false,
           poomsaeType: boardState.poomsaeType,
@@ -1699,6 +1893,7 @@
           presentation: sSum.presentation,
           total: sSum.total,
           breakdown: sSum.breakdown,
+          dedCounts: JSON.parse(JSON.stringify(dedCounts.single)),
           updatedAt: firebase.database.ServerValue.TIMESTAMP
         };
       }
